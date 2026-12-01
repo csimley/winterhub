@@ -1237,7 +1237,7 @@ function renderGuide(){
 <tr><td>Black</td><td>200</td><td>50</td><td>Video</td><td>Good (7.2)</td></tr></tbody></table></div>
 ${TECH.evalHTML()}
 <h2>Varsity standards</h2>
-<p>The Varsity standards tab lists what we expect by March 1: fitness tests, the 20 technical evaluation tests and two 1v1 coach sign-offs. On the technical tests, varsity is level 7.0 and elite is Excellent (level 9.0). Put your best numbers in as you test and it shows your level and how close you are.</p>
+<p>The Varsity standards tab lists what we expect by March 1: fitness tests, the 20 technical evaluation tests and two 1v1 coach sign-offs. On every technical and fitness test, varsity is level 7.0 and elite is level 9.0. Put your best numbers in as you test and it shows your level and how close you are.</p>
 
 <h2>Coaches</h2>
 <p>Coaches have their own view with the full detail for every level. Ask Coach Simley for the link.</p>
@@ -1286,28 +1286,28 @@ function topSetsHTML(){
    ========================================================= */
 /* dir: "low" = lower is better, "high" = higher is better, "check" = coach sign-off */
 const STD=[
- /* Fitness standards come from our own players' most recent results (Max Records sheet):
-    varsity = better than about three-quarters of the program (75th percentile), elite = top 10% (90th percentile), rounded to clean numbers. */
- {id:"fit",title:"Fitness: speed and power",intro:"Tested at the end of winter and the start of the season, with the same setup every time. These standards come from our own players’ results: varsity is better than about three-quarters of our program, and elite is the top 10%. Your level uses the same 0–10 scale as your physical evaluation card: varsity is level 7.0, elite is level 9.0.",
+ /* Fitness standards = physical evaluation levels, normed to national data on high school varsity athletes:
+    level 5 = typical varsity athlete, varsity = level 7.0 (better than ~70%), elite = level 9.0 (top 5%). a = anchors from the Norms tab. */
+ {id:"fit",title:"Fitness: speed and power",intro:"Tested at the end of winter and the start of the season, with the same setup every time. These standards come from national data on high school varsity athletes: level 5 is a typical varsity athlete, varsity is level 7.0 (better than about 70% of varsity athletes), and elite is level 9.0 (the top 5%). Your level uses the same 0–10 scale as your physical evaluation card.",
   where:"Built by the after-school strength and speed program.",
   tests:[
-   {id:"dash",t:"10-yard dash",how:"Best of 3, from a 2-point stance. Electronic timing.",dir:"low",v:1.62,e:1.55,u:"s",step:0.01,a:[2.05,1.78,1.75,1.70,1.68,1.64,1.59,1.55,1.51]},
-   {id:"forty",t:"40-yard dash",how:"Same start and timing as the 10-yard dash.",dir:"low",v:4.95,e:4.75,u:"s",step:0.01,a:[6.40,5.54,5.47,5.30,5.17,5.02,4.82,4.75,4.68]},
-   {id:"pro",t:"Pro agility (5-10-5)",how:"Best of 2 each direction. Hand touches every line.",dir:"low",v:4.55,e:4.45,u:"s",step:0.01,a:[5.80,5.02,4.96,4.84,4.75,4.57,4.51,4.45,4.39]},
-   {id:"vert",t:"Vertical jump",how:"Jump mat, best of 3, with an arm swing.",dir:"high",v:24,e:25.5,u:"in",step:0.1,a:[0,18.9,20.4,21.9,22.5,23.9,24.2,25.5,26.8]},
-   {id:"broad",t:"Broad jump",how:"Best of 3. Stick the landing, measured to the back heel. Enter it in inches.",dir:"high",v:94,e:98,u:"in",step:1,show:{v:"7′10″ (94 in)",e:"8′2″ (98 in)"},a:[0,80,83,85.5,88,93.5,95,98,101]}
+   {id:"dash",t:"10-yard dash",how:"Best of 3, from a 2-point stance. Electronic timing.",dir:"low",v:1.71,e:1.61,u:"s",step:0.01,a:[2.2,1.96,1.9,1.84,1.79,1.73,1.67,1.61,1.51]},
+   {id:"forty",t:"40-yard dash",how:"Same start and timing as the 10-yard dash.",dir:"low",v:5.11,e:4.79,u:"s",step:0.01,a:[6.55,5.88,5.7,5.53,5.35,5.18,4.98,4.79,4.5]},
+   {id:"pro",t:"Pro agility (5-10-5)",how:"Best of 2 each direction. Hand touches every line.",dir:"low",v:4.77,e:4.49,u:"s",step:0.01,a:[6.05,5.44,5.28,5.13,4.98,4.83,4.65,4.49,4.23]},
+   {id:"vert",t:"Vertical jump",how:"Jump mat, best of 3, with an arm swing.",dir:"high",v:22.7,e:26,u:"in",step:0.1,a:[0,15.5,17,19,20.5,22,24,26,28.5]},
+   {id:"broad",t:"Broad jump",how:"Best of 3. Stick the landing, measured to the back heel. Enter it in inches.",dir:"high",v:95,e:105,u:"in",step:1,show:{v:"7′11″ (95 in)",e:"8′9″ (105 in)"},a:[0,73,78,83,88,93,99,105,113]}
   ]},
  {id:"fitstr",title:"Fitness: strength",intro:"Most reps in 1 minute. Full range on every rep, or it doesn’t count.",
   where:"Built by the after-school strength and speed program.",
   tests:[
-   {id:"push",t:"Push-ups",how:"Most in 1 minute.",dir:"high",v:50,e:60,u:"reps",step:1,a:[0,24,30,35,44,47,55,60,65]},
-   {id:"pull",t:"Pull-ups",how:"Most in 1 minute. Start each rep from a dead hang and get your chin over the bar.",dir:"high",v:10,e:13,u:"reps",step:1,a:[0,1,2,4,6,9,11,13,15]}
+   {id:"push",t:"Push-ups",how:"Most in 1 minute.",dir:"high",v:48,e:58,u:"reps",step:1,a:[0,23,29,35,40,46,52,58,68]},
+   {id:"pull",t:"Pull-ups",how:"Most in 1 minute. Start each rep from a dead hang and get your chin over the bar.",dir:"high",v:12,e:16,u:"reps",step:1,a:[0,1,4,6,8,11,13,16,19]}
   ]},
  {id:"fitaer",title:"Fitness: endurance",intro:"Your engine for 80 minutes. Run every test to completion.",
   where:"Built by the after-school running sessions and futsal.",
   tests:[
-   {id:"bleep",t:"Bleep test",how:"20-meter shuttles in time with the beeps. Enter the total number of shuttles you complete.",dir:"high",v:100,e:113,u:"shuttles",step:1,a:[0,52,72,82,91,97,105,113,121]},
-   {id:"cooper",t:"Cooper test (12-minute run)",how:"As far as you can in 12 minutes, timed in three 4-minute splits. Enter your total laps of a 400-meter track; quarter laps count.",dir:"high",v:7.25,e:7.75,u:"laps",step:0.25,show:{v:"7¼ laps (2,900 m)",e:"7¾ laps (3,100 m)"},a:[0,5.25,6,6.5,6.75,7,7.5,7.75,8]},
+   {id:"bleep",t:"Bleep test",how:"20-meter shuttles in time with the beeps. Enter the total number of shuttles you complete.",dir:"high",v:100,e:113,u:"shuttles",step:1,a:[0,68,75,82,90,97,105,113,125]},
+   {id:"cooper",t:"Cooper test (12-minute run)",how:"As far as you can in 12 minutes, timed in three 4-minute splits. Enter your total laps of a 400-meter track; quarter laps count.",dir:"high",v:7.25,e:7.75,u:"laps",step:0.25,show:{v:"7¼ laps (2,900 m)",e:"7¾ laps (3,100 m)"},a:[0,6,6.25,6.5,6.75,7,7.5,7.75,8.25]},
    {id:"yoyo",t:"Yo-Yo IR1",how:"One effort to completion. Enter the last level you completed, like 17.1.",dir:"high",v:17.3,e:18.5,u:"",step:0.1,show:{v:"Level 17.3 (1,520 m)",e:"Level 18.5 (1,920 m)"}}
   ],note:"Goalkeepers: same speed, power and strength standards, Yo-Yo one level lower (16.3). Coach Dally has your technical standards."},
  /* Technical standards = technical evaluation levels. Varsity = level 7.0, Elite = Excellent (level 9.0).
