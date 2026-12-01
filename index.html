@@ -327,7 +327,7 @@ tr.me td{background:var(--hl)}
         </select>
       </label>
     </div>
-    <p class="alert" id="msNote" hidden>Middle school players (grades 6–8) take part in chess, futsal and the winter technical program. Strength + speed and indoor games are for high school players, so they’re hidden.</p>
+    <p class="alert" id="msNote" hidden>Middle school players take part in the winter technical program and Friday chess, and 8th graders can also play futsal.</p>
     <div class="poshelp">
       <h3>Which position block is mine?</h3>
       <p>Thursday technical sessions include a block for your position. Pick the channel where you play most.</p>
@@ -620,6 +620,8 @@ function saveS(){store.set("hub-settings",S);}
 const isMS=()=>["6","7","8"].includes(String(S.grade||""));
 const G=()=>isMS()?"none":S.group;
 const IN=()=>isMS()?"none":S.indoor;
+const isYoung=()=>["6","7"].includes(String(S.grade||""));
+const FU=()=>isYoung()?"none":S.futsal;
 
 /* =========================================================
    SCHOOL CALENDAR NOTES
@@ -880,7 +882,7 @@ function kindsFor(d){
   const sc=G()==="none"?null:scFor(d);if(sc&&!sc.off)out.push("sc");
   if(TECHBY[k])out.push("tech");
   if(chessOn(d))out.push("chess");
-  if(S.futsal!=="none"&&FUTSAL.some(m=>K(m.date)===k))out.push("futsal");
+  if(FU()!=="none"&&FUTSAL.some(m=>K(m.date)===k))out.push("futsal");
   if(IN()!=="none"&&INDOOR.some(g=>K(g.date)===k&&(!IN()||g.level===IN())))out.push("indoor");
   return out;
 }
@@ -911,7 +913,7 @@ function weekStrip(){
     h+='</span></button>';
   }
   h+='</div><div class="key">';
-  for(const x of ["sc","tech","chess","futsal","indoor"])if(!(x==="sc"&&G()==="none")&&!(x==="futsal"&&S.futsal==="none")&&!(x==="indoor"&&IN()==="none"))h+='<span><i style="background:'+KCOLOR[x]+'"></i>'+KNAME[x]+'</span>';
+  for(const x of ["sc","tech","chess","futsal","indoor"])if(!(x==="sc"&&G()==="none")&&!(x==="futsal"&&FU()==="none")&&!(x==="indoor"&&IN()==="none"))h+='<span><i style="background:'+KCOLOR[x]+'"></i>'+KNAME[x]+'</span>';
   h+='</div>';
   return h;
 }
@@ -991,7 +993,7 @@ function chessHTML(){
 }
 
 function futsalHTML(m){
-  const mine=S.futsal;
+  const mine=FU()==="none"?"":S.futsal;
   let h='<article class="ev" style="--k:var(--c-futsal)"><div class="t"><b>7:00</b><small>until 9:10</small></div><div>';
   h+='<p class="kind">Futsal, Main Gym</p><h3>Futsal matchday '+m.md+(m.playoff?': seeding games':'')+'</h3>';
   if(m.playoff)h+='<p class="note">Final night. Teams play by their seed after matchday 5: 5 vs 6, 3 vs 4, then 1 vs 2.</p>';
@@ -1108,7 +1110,7 @@ function renderDay(){
   if(sc&&!sc.off)ev+=scHTML(d,sc);
   if(chessOn(d))ev+=chessHTML();
   const games=IN()==="none"?[]:INDOOR.filter(g=>K(g.date)===k&&(!IN()||g.level===IN())).sort((a,b)=>a.h-b.h);
-  const fm=S.futsal==="none"?null:FUTSAL.find(m=>K(m.date)===k);
+  const fm=FU()==="none"?null:FUTSAL.find(m=>K(m.date)===k);
   if(fm)ev+=futsalHTML(fm);
   games.forEach(g=>ev+=indoorHTML(g));
   if(TECHBY[k])ev+=techHTML(TECHBY[k]);
@@ -1127,8 +1129,8 @@ function renderDay(){
    RENDER: FUTSAL
    ========================================================= */
 function renderFutsal(){
-  const st=standings(),mine=S.futsal;
-  let h='<div class="prose"><h2>Wednesday futsal</h2><p>Session 1 runs six Wednesdays in the Main Gym, three games a night: 7:00–7:40, 7:45–8:25 and 8:30–9:10. Win 3 points, tie 1. Ties in the table are broken by goal difference, then goals scored. The last night is seeding games: 5 vs 6, 3 vs 4, then 1 vs 2.</p>';
+  const st=standings(),mine=FU()==="none"?"":S.futsal;
+  let h=(isYoung()?'<p class="flag">Futsal is for 8th graders and up, so it’s hidden from your day-by-day view.</p>':'')+'<div class="prose"><h2>Wednesday futsal</h2><p>Session 1 runs six Wednesdays in the Main Gym, three games a night: 7:00–7:40, 7:45–8:25 and 8:30–9:10. Win 3 points, tie 1. Ties in the table are broken by goal difference, then goals scored. The last night is seeding games: 5 vs 6, 3 vs 4, then 1 vs 2.</p>';
   h+='<p class="note">'+(futsalSource==="live"?'Scores come straight from Coach’s futsal sheet and update when you open or refresh this page.':'Showing the last saved scores. Refresh the page to check for new results.')+'</p>';
   h+='<h3>Standings'+(st.final?'':' after the games played so far')+'</h3><div class="tablewrap"><table><thead><tr><th>#</th><th>Team</th><th class="num">GP</th><th class="num">W</th><th class="num">T</th><th class="num">L</th><th class="num">GF</th><th class="num">GA</th><th class="num">GD</th><th class="num">Pts</th></tr></thead><tbody>';
   st.arr.forEach((x,i)=>{h+='<tr'+(x.n===mine?' class="me"':'')+'><td>'+(i+1)+'</td><td><strong>'+esc(x.n)+'</strong></td><td class="num">'+x.g+'</td><td class="num">'+x.w+'</td><td class="num">'+x.d+'</td><td class="num">'+x.l+'</td><td class="num">'+x.gf+'</td><td class="num">'+x.ga+'</td><td class="num">'+(x.gd>0?"+":"")+x.gd+'</td><td class="num"><strong>'+x.pts+'</strong></td></tr>';});
@@ -1223,7 +1225,7 @@ function renderGuide(){
 <li><strong>Wide channel:</strong> wingers and outside backs. Receiving down the line, beating the press, 1v1 into a cross or a cut inside.</li></ul>
 <p>Play more than one spot? Pick the one Coach uses you at most. Set it once in My settings.</p>
 <h3>Middle school players</h3>
-<p>Grades 6–8 take part in chess, futsal and the winter technical program, which every player does. Pick your grade in My settings and the page shows only those.</p>
+<p>6th and 7th graders take part in the winter technical program and Friday chess. 8th graders can also play Wednesday futsal. Pick your grade in My settings and the page shows only those.</p>
 <h3>Not in a program?</h3>
 <p>Open My settings and choose Not participating for lifting, indoor or futsal. It disappears from your day-by-day view. The technical program is for every player.</p>
 <h3>Test days: Nov 30, Jan 11 and Feb 25</h3>
@@ -1520,12 +1522,12 @@ function mineLine(){
   if(S.grade)p.push(S.grade+"th grade"+(isMS()?" (middle school)":""));
   if(G()&&G()!=="none")p.push("Group "+G());
   if(IN()&&IN()!=="none")p.push(IN()==="Varsity"?"Varsity indoor":"JV indoor");
-  if(S.futsal&&S.futsal!=="none")p.push(S.futsal+" futsal");
+  if(FU()&&FU()!=="none")p.push(S.futsal+" futsal");
   p.push("technical program"+(S.pos?" ("+S.pos+" channel)":""));
-  const off=[];if(G()==="none")off.push("lifting");if(IN()==="none")off.push("indoor");if(S.futsal==="none")off.push("futsal");
+  const off=[];if(G()==="none")off.push("lifting");if(IN()==="none")off.push("indoor");if(FU()==="none")off.push("futsal");
   $("#mine").textContent=(p.length?"Showing: "+p.join(", ")+". ":"")+(off.length?"Hidden: "+off.join(", ")+".":"");
 }
-function syncSettings(){$("#sGrade").value=S.grade||"";const ms=isMS();["sGroup","sIndoor"].forEach(id=>{const el=$("#"+id);el.disabled=ms;el.closest("label").style.opacity=ms?".45":"";});$("#msNote").hidden=!ms;$("#sGroup").value=ms?"none":S.group;$("#sIndoor").value=ms?"none":S.indoor;$("#sFutsal").value=S.futsal;$("#sPos").value=S.pos;mineLine();}
+function syncSettings(){$("#sGrade").value=S.grade||"";const ms=isMS();["sGroup","sIndoor"].forEach(id=>{const el=$("#"+id);el.disabled=ms;el.closest("label").style.opacity=ms?".45":"";});$("#msNote").hidden=!ms;$("#msNote").textContent=isYoung()?"6th and 7th graders take part in the winter technical program and Friday chess. Futsal starts in 8th grade, and strength + speed and indoor games are for high school players, so those are hidden.":"8th graders take part in the winter technical program, Friday chess and Wednesday futsal. Strength + speed and indoor games are for high school players, so they’re hidden.";{const f=$("#sFutsal"),y=isYoung();f.disabled=y;f.closest("label").style.opacity=y?".45":"";}$("#sGroup").value=ms?"none":S.group;$("#sIndoor").value=ms?"none":S.indoor;$("#sFutsal").value=isYoung()?"none":S.futsal;$("#sPos").value=S.pos;mineLine();}
 syncSettings();
 [["sGrade","grade"],["sGroup","group"],["sIndoor","indoor"],["sFutsal","futsal"],["sPos","pos"]].forEach(([id,key])=>$("#"+id).addEventListener("change",e=>{S[key]=e.target.value;saveS();syncSettings();render();}));
 $("#setBtn").addEventListener("click",()=>{const s=$("#settings"),on=!s.classList.contains("on");s.classList.toggle("on",on);$("#setBtn").setAttribute("aria-expanded",String(on));});
