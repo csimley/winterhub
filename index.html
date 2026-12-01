@@ -11,7 +11,7 @@
 :root{
   --bg:#f1f2f0;--surface:#ffffff;--ink:#17191c;--muted:#5b636d;--rule:#d7dbde;--soft:#e7e9e6;
   --red:#b3141d;--on-red:#ffffff;
-  --c-sc:#17191c;--c-tech:#b3141d;--c-futsal:#a65f00;--c-indoor:#2c6a3a;--c-chess:#365a86;
+  --c-sc:#17191c;--c-tech:#b3141d;--c-futsal:#a65f00;--c-indoor:#2c6a3a;--c-chess:#365a86;--c-test:#6b3fa0;
   --hl:#fbecc8;
   color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -20,14 +20,14 @@
   :root:not([data-theme="light"]){
     --bg:#121417;--surface:#1b1e22;--ink:#eceef0;--muted:#a1a9b3;--rule:#30353b;--soft:#23272c;
     --red:#e2434b;--on-red:#ffffff;
-    --c-sc:#eceef0;--c-tech:#e2434b;--c-futsal:#e39a35;--c-indoor:#5fb071;--c-chess:#7fa6d6;
+    --c-sc:#eceef0;--c-tech:#e2434b;--c-futsal:#e39a35;--c-indoor:#5fb071;--c-chess:#7fa6d6;--c-test:#b79be0;
     --hl:#3b3220;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#121417;--surface:#1b1e22;--ink:#eceef0;--muted:#a1a9b3;--rule:#30353b;--soft:#23272c;
   --red:#e2434b;--on-red:#ffffff;
-  --c-sc:#eceef0;--c-tech:#e2434b;--c-futsal:#e39a35;--c-indoor:#5fb071;--c-chess:#7fa6d6;
+  --c-sc:#eceef0;--c-tech:#e2434b;--c-futsal:#e39a35;--c-indoor:#5fb071;--c-chess:#7fa6d6;--c-test:#b79be0;
   --hl:#3b3220;color-scheme:dark;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -745,12 +745,95 @@ function scFor(d){
   }
   if(isBreak(d))return {off:true,why:"Winter break: no after-school sessions."};
   if(NOSCHOOL[k])return {off:true,why:NOSCHOOL[k]+". No after-school session."};
+  if(TESTWK[k])return {off:true,testing:true,why:"Testing week: testing replaces after-school lifting and running."};
   const e=SCDAY[k];if(!e)return null;
   const {w,d:day}=e;
   if(day.off)return {off:true,why:dow===5?"Friday: no lifting or after-school running. Chess is 3:30–4:15 in Room B001.":"No school, so no after-school session."};
   const blocks=day.blocks.map(b=>({label:b.label.charAt(0)+b.label.slice(1).toLowerCase(),time:b.time.replace("-","–"),items:b.items.map(it=>it.n?Object.assign({},it,{n:it.n.replace(/ \(top of sheet\)/i,"")}):it)}));
   if(day.fin&&laneIdx()===2)blocks.push({label:"Off-season finisher (after school only)",items:day.fin.items.map(([n,rx])=>rx?{n,v:[rx]}:{n:n.split(" - ")[0],v:[n.split(" - ").slice(1).join(" - ")]})});
   return {era:"jan",wk:e.wi+1,phase:weekPhase(w),notes:w.notes.concat(day.notes),lift:{title:day.title,blocks},run:runFix(day.run),groupA:"Lift in class"};
+}
+
+
+/* =========================================================
+   TESTING WEEK: Feb 22–27 (replaces after-school lifting and running)
+   ========================================================= */
+const TESTWK={
+ "2027-02-22":{n:1,t:"3:30",end:"5:00",place:"Track and soccer field",title:"Speed and power testing",
+  tests:["10- and 40-yard dash (electronic timing)","Pro agility (5-10-5)","Vertical jump","Broad jump","Height and weight"],
+  bring:"Running shoes, warm layers and water.",
+  tip:"This is the day you want your freshest legs. Sleep well Sunday night, eat a real lunch, and skip any extra running.",
+  coach:{groups:"4 groups of 10, four 15-minute stations",
+   sched:[["3:30–3:40","Check-in and groups"],["3:40–3:55","Standardized warm-up with build-up sprints"],["3:55–4:10","Rotation 1"],["4:12–4:27","Rotation 2"],["4:29–4:44","Rotation 3"],["4:46–5:00","Rotation 4"]],
+   st:[["Sprint","Simley (gates and recording), Jackson (starter)","Gates at 0, 10 and 40 yards on the track straightaway, so one run gives both times. Standing start 0.5 m behind the first gate. 3 trials."],
+       ["Pro agility","Kory","Fourth gate on the center line. 2 trials each direction."],
+       ["Jumps","Dally","Vertical on the jump mat (3 attempts), then broad jump (3 attempts)."],
+       ["Measure and recover","Adam","Height and weight, then mobility. This is the rest station."]],
+   notes:["Groups always move Jumps → Sprint → Measure → Agility, so every group rests between its two running stations.","Use the same surfaces as the December baseline.","Weather: if the track is out, swap Monday and Tuesday.","Testing-week rules: testing replaces after-school lifting and running; Group A does light upper-body work only, Tuesday and Thursday, in class; no player does two maximal endurance tests within 48 hours; same warm-up every day; collect clipboards at 5:00 and enter results that night."]}},
+ "2027-02-23":{n:2,t:"3:30",end:"5:00",place:"Main Gym and weight room",title:"Dribbling and upper-body testing",
+  tests:["Foot Speed and Quick Touch","Attack Dribbling and Sharp Turns","Master Dribbling, both feet","Push-ups and pull-ups, 1 minute each"],
+  bring:"Indoor shoes, a ball and water.",
+  tip:"Your legs get a break today. Both feet count, so warm up your weak foot.",
+  coach:{groups:"4 groups of 10, four 15-minute stations",
+   sched:[["3:30–3:40","Check-in and groups"],["3:40–3:55","Ball warm-up (Simley)"],["3:55–4:10","Rotation 1"],["4:12–4:27","Rotation 2"],["4:29–4:44","Rotation 3"],["4:46–5:00","Rotation 4"]],
+   st:[["Touch speed","Adam","Foot Speed and Quick Touch. Five players at once with partners counting. Best of 2."],
+       ["1v1 and turns","Kory","Attack Dribbling and Sharp Turns on two courses side by side."],
+       ["Master Dribbling","Dally","Strong foot, then weak foot, on two courses."],
+       ["Upper body","Jackson","Push-ups (1 min) and pull-ups (1 min). Half the group does each, then they swap, so arms recover between tests."]],
+   notes:["Coach Simley leads the warm-up, then floats: checks counts, settles disputes and keeps rotations on time.","Wall passing moved to Friday, so every station gets 15 minutes."]}},
+ "2027-02-24":{n:3,t:"3:30",end:"5:00",place:"Main Gym (the bleep test moves to the field if it’s calm)",title:"Pro Juggling and the bleep test",
+  tests:["Pro Juggling: head, strong foot and weak foot","Bleep test, to finish the day"],
+  bring:"Indoor and turf shoes, a ball and water.",
+  tip:"The bleep test is the hardest effort of the week. Eat lunch and drink water all day.",
+  coach:{groups:"Whole group",
+   sched:[["3:30–3:40","Check-in"],["3:40–3:50","Ball warm-up"],["3:50–4:05","Pro Juggling: players in pairs, one juggles while the other counts (head, strong foot, weak foot)"],["4:05–4:12","Bleep test warm-up"],["4:12–4:27","Bleep test, wave 1 (partners count shuttles)"],["4:30–4:45","Bleep test, wave 2 (partners switch)"],["4:48–5:00","Wave 3 if the gym can’t fit 20 lanes"]],
+   st:[["Bleep test roles","All five coaches","One runs the audio, two judge the lines, two record."]],
+   notes:["A coach witnesses any juggling score at or above the varsity standard.","A runner is done after missing the line on two consecutive beeps.","Wind changes bleep results a lot: run it on the field only if it’s calm.","The Juggling Record moved to Friday, which leaves room for a third bleep test wave."]}},
+ "2027-02-25":{n:4,t:"3:30",end:"5:00",place:"Soccer field",title:"Striking and control testing",
+  tests:["Pure Strike, both feet","Curved Strike, both feet","Free Kick Placement","Total Control"],
+  bring:"Cleats or turf shoes, shin guards and a ball.",
+  tip:"Skip today’s at-home technical session. This week’s testing counts as your final technical test.",
+  coach:{groups:"4 groups of 10, four 15-minute stations (same times as Monday)",
+   sched:[["3:30–3:40","Check-in and groups"],["3:40–3:55","Ball warm-up"],["3:55–4:10","Rotation 1"],["4:12–4:27","Rotation 2"],["4:29–4:44","Rotation 3"],["4:46–5:00","Rotation 4"]],
+   st:[["Pure Strike","Kory","Strong foot, then weak foot."],["Curved Strike","Adam","Strong foot, then weak foot."],["Free kicks","Simley","Free Kick Placement."],["Total Control","Dally","Control out of the air."],["Makeup station","Jackson","Anyone who missed Tuesday’s tests."]],
+   notes:["A low-intensity day on purpose: legs recover from the bleep test.","Weather: if the field is snowed out, striking moves to Saturday."]}},
+ "2027-02-26":{n:5,t:"3:30",end:"5:00",place:"Main Gym, then the track at 4:20",title:"Wall passing, Juggling Record and the Cooper run",
+  tests:["Control Passing and Perfect Passing, both feet","Juggling Record, best of 3","Cooper run: as far as you can in 12 minutes"],
+  bring:"Indoor shoes, running shoes, a ball, warm layers and water.",
+  tip:"No chess today. The skill tests come first while you’re fresh, then everyone walks to the track for the Cooper run.",
+  coach:{groups:"Two groups of 20, then two Cooper waves of 20",
+   sched:[["3:30–3:35","Check-in, split into two groups of 20"],["3:35–3:45","Ball warm-up"],["3:45–4:02","Rotation 1"],["4:03–4:20","Rotation 2"],["4:20–4:30","Walk to the track and warm up"],["4:30–4:42","Cooper run, wave 1"],["4:46–4:58","Cooper run, wave 2"]],
+   st:[["Wall passing","Simley, Kory","Control Passing and Perfect Passing, strong and weak foot, six wall lanes."],
+       ["Juggling Record","Dally, Adam, Jackson","Players in pairs, one juggles while the other counts. Best of 3. A coach witnesses any score at or above the varsity standard."],
+       ["Cooper run","All five coaches","A cone every 100 m. Partners count laps. A coach at the start line calls 4, 8 and 12 minutes; at the 12:00 whistle runners stop and partners mark their spot."]],
+   notes:["No chess this Friday.","Both skill tests are low intensity, so they don’t affect the Cooper run. The Cooper run is still 48 hours after the bleep test.","Post Saturday’s makeup list Friday night."]}},
+ "2027-02-27":{n:6,t:"9:00",end:"11:00",place:"Track and soccer field",title:"Testing makeups",
+  tests:["Only if you missed a test this week. The makeup list is posted Friday night."],
+  bring:"Running shoes, cleats or turf shoes, a ball, warm layers and water.",
+  tip:"One endurance test per player on Saturday. If you missed both, you do the bleep test.",
+  coach:{groups:"Makeups only",
+   sched:[["9:00–9:10","Check-in"],["9:10–9:25","Warm-up"],["9:25–9:55","Speed and power makeups"],["9:55–10:30","Technical and upper-body makeups"],["10:30–10:55","Endurance makeups: one maximal endurance test per player"]],
+   st:[],
+   notes:["Post the makeup list Friday night.","Saturday is also the weather backup for Monday’s speed tests, Thursday’s striking and Friday’s Cooper run."]}}
+};
+function testOn(d){return !!TESTWK[K(d)]&&!isMS();}
+function testHTML(d,x){
+  const sat=d.getDay()===6;
+  let h='<article class="ev" style="--k:var(--c-test)"><div class="t"><b>'+x.t+'</b><small>until '+x.end+'</small></div><div>';
+  h+='<p class="kind">'+(sat?'Testing week makeups':'Testing week, day '+x.n+' of 5')+'</p><h3>'+esc(x.title)+'</h3>';
+  h+='<p><strong>Where:</strong> '+esc(x.place)+'</p>';
+  h+='<ul class="who">'+x.tests.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
+  h+='<p><strong>Bring:</strong> '+esc(x.bring)+'</p>';
+  h+='<div class="alert">'+esc(x.tip)+'</div>';
+  if(!sat)h+='<p class="note">Testing replaces after-school lifting and running this week. If weather moves a test, this page will show the change.</p>';
+  h+='</div></article>';
+  return h;
+}
+function testCoachHTML(x){
+  let h='<span class="cw">'+esc(x.title)+'</span> <span class="cn">('+esc(x.coach.groups)+')</span><ul>'+x.coach.sched.map(([t,w])=>'<li><b>'+t+'</b> '+esc(w)+'</li>').join('')+'</ul>';
+  if(x.coach.st.length)h+='<ul>'+x.coach.st.map(([n,c,w])=>'<li><b>'+esc(n)+'</b> ('+esc(c)+'): '+esc(w)+'</li>').join('')+'</ul>';
+  x.coach.notes.forEach(n=>h+='<div class="cn">'+esc(n)+'</div>');
+  return h;
 }
 
 /* =========================================================
@@ -863,7 +946,7 @@ const ISUBS=["Nikita Bielov"];
    ========================================================= */
 function chessOn(d){
   if(d.getDay()!==5)return false;
-  if(d<D(2026,12,4)||d>D(2027,2,26))return false;
+  if(d<D(2026,12,4)||d>D(2027,2,19))return false;
   if(isBreak(d)||NOSCHOOL[K(d)])return false;
   return true;
 }
@@ -880,14 +963,15 @@ let tDone=store.get("hub-tdone",{}),tChecks=store.get("hub-tchecks",{});
 function kindsFor(d){
   const k=K(d),out=[];
   const sc=G()==="none"?null:scFor(d);if(sc&&!sc.off)out.push("sc");
+  if(testOn(d))out.push("test");
   if(TECHBY[k])out.push("tech");
   if(chessOn(d))out.push("chess");
   if(FU()!=="none"&&FUTSAL.some(m=>K(m.date)===k))out.push("futsal");
   if(IN()!=="none"&&INDOOR.some(g=>K(g.date)===k&&(!IN()||g.level===IN())))out.push("indoor");
   return out;
 }
-const KCOLOR={sc:"var(--c-sc)",tech:"var(--c-tech)",chess:"var(--c-chess)",futsal:"var(--c-futsal)",indoor:"var(--c-indoor)"};
-const KNAME={sc:"Strength + speed",tech:"Technical (home)",chess:"Chess",futsal:"Futsal",indoor:"Indoor game"};
+const KCOLOR={test:"var(--c-test)",sc:"var(--c-sc)",tech:"var(--c-tech)",chess:"var(--c-chess)",futsal:"var(--c-futsal)",indoor:"var(--c-indoor)"};
+const KNAME={test:"Testing week",sc:"Strength + speed",tech:"Technical (home)",chess:"Chess",futsal:"Futsal",indoor:"Indoor game"};
 
 /* =========================================================
    RENDER: DAY VIEW
@@ -913,7 +997,7 @@ function weekStrip(){
     h+='</span></button>';
   }
   h+='</div><div class="key">';
-  for(const x of ["sc","tech","chess","futsal","indoor"])if(!(x==="sc"&&G()==="none")&&!(x==="futsal"&&FU()==="none")&&!(x==="indoor"&&IN()==="none"))h+='<span><i style="background:'+KCOLOR[x]+'"></i>'+KNAME[x]+'</span>';
+  for(const x of ["sc","tech","chess","futsal","indoor","test"])if(!(x==="test"&&(isMS()||!Object.keys(TESTWK).some(z=>{const q=z.split("-").map(Number),dd=new Date(q[0],q[1]-1,q[2]);return dd>=weekStart&&dd<=add(weekStart,6);})))&&!(x==="sc"&&G()==="none")&&!(x==="futsal"&&FU()==="none")&&!(x==="indoor"&&IN()==="none"))h+='<span><i style="background:'+KCOLOR[x]+'"></i>'+KNAME[x]+'</span>';
   h+='</div>';
   return h;
 }
@@ -1026,7 +1110,8 @@ function techHTML(s){
   h+='<p class="kind">Winter technical program</p><h3>'+esc(TECH.THEMES[s.d])+'</h3>';
   h+='<p class="note">Session '+s.code+', week '+s.w+' of 13, '+P.name+' phase.'+(tDone[s.code]?' Logged on this phone.':'')+'</p>';
   if(s.w===5)h+='<div class="alert">Holiday week: do the three sessions on any three days this week, and log each one by its name.</div>';
-  if(TECH.TESTS.includes(s.code))h+='<div class="alert">Test day. Have a wall, a ball and markers ready.</div>';
+  if(K(s.date)==="2027-02-25")h+='<div class="alert">Skip today’s home session. This week’s testing at school counts as your final technical test.</div>';
+  else if(TECH.TESTS.includes(s.code))h+='<div class="alert">Test day. Have a wall, a ball and markers ready.</div>';
   h+='<div class="row"><button class="btn primary" data-opentech="'+s.i+'">Open today’s session</button></div>';
   h+='</div></article>';
   return h;
@@ -1043,6 +1128,7 @@ function renderTech(){
   else st=(TODAY<SS[0].date&&s.i===0)?"The program starts Monday, Nov 30. This is your first session.":"Upcoming session.";
   h+='<p class="flag">'+st+'</p>';
   if(s.w===5)h+='<div class="alert">Holiday week: do the three sessions on any three days this week, and log each one by its name.</div>';
+  if(K(s.date)==="2027-02-25")h+='<div class="alert">Skip this home session. This week’s testing at school counts as your final technical test.</div>';
   h+='</div>';
   // strip
   h+='<div class="tstrip" role="grid" aria-label="All 39 sessions"><div></div>';
@@ -1102,6 +1188,7 @@ function renderDay(){
   const ctx=[];
   const sc=G()==="none"?null:scFor(d);
   if(sc&&!sc.off)ctx.push(sc.phase);
+  if(testOn(d))ctx.push("Testing week");
   if(TECHBY[k])ctx.push("Technical week "+TECHBY[k].w);
   if(ctx.length)h+='<p>'+esc(ctx.join(". "))+'.</p>';
   h+='</div>';
@@ -1109,6 +1196,7 @@ function renderDay(){
   let ev='';
   if(sc&&!sc.off)ev+=scHTML(d,sc);
   if(chessOn(d))ev+=chessHTML();
+  if(testOn(d))ev+=testHTML(d,TESTWK[k]);
   const games=IN()==="none"?[]:INDOOR.filter(g=>K(g.date)===k&&(!IN()||g.level===IN())).sort((a,b)=>a.h-b.h);
   const fm=FU()==="none"?null:FUTSAL.find(m=>K(m.date)===k);
   if(fm)ev+=futsalHTML(fm);
@@ -1119,7 +1207,7 @@ function renderDay(){
     const why=(sc&&sc.off)?sc.why:(d.getDay()===0||d.getDay()===6?"Nothing on the schedule this "+DAYFULL[d.getDay()]+".":"Nothing on the schedule today.");
     h+='<div class="empty"><h3>Rest day</h3><p>'+esc(why)+' Sleep, eat well, and get some easy movement in.</p>'+(nxt>d&&nxt<=END?'<button class="btn" data-goto="'+K(nxt)+'">Go to next: '+longDate(nxt)+'</button>':'')+'</div>';
   } else {
-    if(sc&&sc.off&&!chessOn(d))h+='<p class="flag">'+esc(sc.why)+'</p>';
+    if(sc&&sc.off&&!sc.testing&&!chessOn(d))h+='<p class="flag">'+esc(sc.why)+'</p>';
     h+=ev;
   }
   $("#main").innerHTML=h;
@@ -1197,7 +1285,7 @@ function renderGuide(){
 <li><strong>Dec 21–Jan 4:</strong> winter break, no after-school sessions.</li>
 <li><strong>Jan 5–29, Reload:</strong> build strength and an aerobic base.</li>
 <li><strong>Feb 1–19, Drive:</strong> heavier lifts, faster speed work, repeat sprints.</li>
-<li><strong>Feb 22–25, Unload and retest:</strong> lighter lifts, then retest everything before tryouts.</li></ul>
+<li><strong>Feb 22–27, Testing week:</strong> technical and physical testing every day after school instead of lifting and running, with Saturday morning makeups. The day-by-day tab shows each day’s tests, where to be and what to bring.</li></ul>
 <h3>Every day</h3>
 <ul><li>The day-by-day tab tells you what kind of day it is and where to be. Coaches post the actual workout in the weight room.</li>
 <li>Do the daily check when you arrive: rate sleep, soreness, energy and mood out of 5 each. A total of 10 or below means tell a coach before you start.</li>
@@ -1467,9 +1555,10 @@ function coachDayHTML(d){
     const notes=[sc.rule].concat(sc.notes||[]).filter(Boolean);
     rows.push({t:"3:30",sub:"to 4:15",k:"sc",p:"Weight room, Group B",html:w+det+(notes.length?'<div class="cn">'+notes.map(esc).join(" ")+'</div>':'')+'<div class="cn">'+(sc.era==="dec"?'':'Group A lifts this during class. ')+'Needs one coach in the weight room.</div>'});
     rows.push({t:"3:30",sub:"Group A to 4:00<br>Group B 4:15–4:45",k:"sc",p:"Run: "+run.title,html:'<ul>'+runSummary(run).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'+(run.note?'<div class="cn">'+esc(run.note)+'</div>':'')+'<div class="cn">Needs one run coach for both waves (3:30 and 4:15).</div>'});
-  } else if(sc&&sc.off&&d.getDay()>=1&&d.getDay()<=4){
+  } else if(sc&&sc.off&&!sc.testing&&d.getDay()>=1&&d.getDay()<=4){
     rows.push({t:"—",sub:"",k:"sc",p:"Strength + speed",html:'<span class="cn">'+esc(sc.why)+'</span>'});
   }
+  if(TESTWK[k]){const x=TESTWK[k];rows.push({t:x.t,sub:"to "+x.end,k:"test",p:(d.getDay()===6?"Testing makeups":"Testing week, day "+x.n+" of 5")+", "+x.place,html:testCoachHTML(x),sort:parseFloat(x.t.replace(":","."))+(x.t.startsWith("9")?0:12)});}
   if(chessOn(d))rows.push({t:"3:30",sub:"to 4:15",k:"chess",p:"Chess, Room B001",html:'<span class="cw">Friday chess</span><div class="cn">Grades 6–12.</div>'});
   const fm=FUTSAL.find(m=>K(m.date)===k);
   if(fm)rows.push({t:"7:00",sub:"to 9:10",k:"futsal",p:"Futsal, Main Gym",html:'<span class="cw">Matchday '+fm.md+(fm.playoff?': seeding games':'')+'</span><ul>'+fm.games.map(([a,as,b,bs],i)=>'<li>'+SLOTS[i]+': '+(fm.playoff?seedName(a):esc(a))+' vs '+(fm.playoff?seedName(b):esc(b))+(as!=null?' ('+as+'–'+bs+')':'')+'</li>').join("")+'</ul>'});
