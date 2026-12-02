@@ -178,6 +178,13 @@ tr.me td{background:var(--hl)}
 .convout{font:800 34px/1 "Barlow Condensed",sans-serif;padding:8px 0}
 
 
+/* run outline */
+.runbox{margin:12px 0 6px;padding:12px 14px 14px;background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+.runbox h4{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0 0 2px}
+.runbox .pace{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.solo{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--c-sc);background:var(--soft);font-size:15px;border-radius:0 6px 6px 0}
+.solo b{display:block;margin-bottom:2px}
+
 /* standards */
 .std-intro{max-width:68ch}
 .stdsec{margin:30px 0 0}
@@ -308,6 +315,15 @@ tr.me td{background:var(--hl)}
           <option value="A">Group A: I lift in weight training class</option>
           <option value="B">Group B: I don’t lift in class</option>
           <option value="none">Not participating</option>
+        </select>
+      </label>
+      <label>Running pace group
+        <select id="sPace">
+          <option value="">Not sure yet (show all four)</option>
+          <option value="1">Group 1: bleep test under 85</option>
+          <option value="2">Group 2: bleep test 85–99</option>
+          <option value="3">Group 3: bleep test 100–112</option>
+          <option value="4">Group 4: bleep test 113 or more</option>
         </select>
       </label>
       <label>Indoor team
@@ -616,7 +632,7 @@ const TODAY=(()=>{const t=new Date();t.setHours(0,0,0,0);return t;})();
 /* =========================================================
    SETTINGS
    ========================================================= */
-let S=Object.assign({grade:"",group:"",lane:"pre",indoor:"",futsal:"",tech:"yes",pos:""},store.get("hub-settings",{}));
+let S=Object.assign({grade:"",group:"",pace:"",lane:"pre",indoor:"",futsal:"",tech:"yes",pos:""},store.get("hub-settings",{}));
 S.tech="yes";
 function saveS(){store.set("hub-settings",S);}
 const isMS=()=>["6","7","8"].includes(String(S.grade||""));
@@ -695,7 +711,7 @@ const DEC={
    {label:"Pod 2",time:"16–28 min",items:[I("Chest-supported row","3×10","Pause 1 sec."),I("Landmine press","2×8 each side","Half kneeling, ribs down."),I("Farmer carry","3×30yd heavy","Tall and tight.")]},
    {label:"Pod 3",time:"28–38 min",items:[I("Core circuit","3 rounds",CORE)]}],
   run:{title:"Intervals",rows:[RWU,["6–24 min","Intervals","4 × 2 min at about 85% max heart rate, 2 min easy jog between."],["24–30 min","Cool-down","The pace is right if your last rep matches your first. 3 min walk and stretch."]]}}},
-3:{phase:"Test it",rule:"Testing week. Group B (new lifters): 5-rep technique maxes on squat, bench and trap bar, plus a coach-approved set of 3 on the hang clean. Group A tests 3-rep maxes in class (Fall Week 17). Sprint and jump tests come on bench day and the fitness test comes on a no-lift day, so nobody sprints right after a heavy leg test.",
+3:{phase:"Test it",rule:"Testing week. Group B (new lifters): 5-rep technique maxes on squat, bench and trap bar, plus a coach-approved set of 3 on the hang clean. Group A tests 3-rep maxes in class (Fall Week 17). Sprint and jump tests come on bench day and the bleep test comes on a no-lift day, so nobody sprints right after a heavy leg test.",
  Mon:{title:"Test: Squat 5-rep technique max",blocks:[WRWU,
    {label:"Test",time:"6–30 min",items:[I("Back squat, 5-rep technique max","Work up in sets of 5","A coach approves every jump in weight. Stop when the bar slows or form breaks. Your heaviest clean set of 5 counts. Record it.")]},
    {label:"Pod 1",time:"30–42 min",items:[I("Nordic hamstring curl","2×5, 5-sec lower","Control."),I("Copenhagen side plank","2×20 sec each side","Short or long lever."),I("Pallof press","2×10 each side","Hold 1 sec.")]}],
@@ -709,10 +725,10 @@ const DEC={
    {label:"Test",time:"18–35 min",items:[I("Trap bar deadlift, 5-rep technique max","Work up in sets of 5","Stop when your back rounds or the bar slows. Heaviest clean set of 5 counts.")]},
    {label:"Pod 1",time:"35–42 min",items:[I("Glute bridge march","2×10 each side","Hips level."),I("Side plank","2×20 sec each side","Straight line.")]}],
   run:{title:"Flush",rows:[["0–12 min","Easy aerobic","12 min easy run or bike."],["12–20 min","Prehab",PREHAB],["20–30 min","Mobility",MOB]]}},
- Thu:{title:"Record maxes and fitness test (no lift)",blocks:[WRWU,
+ Thu:{title:"Record maxes and bleep test (no lift)",blocks:[WRWU,
    {label:"Record",time:"6–25 min",items:[I("January maxes","Every athlete","A coach records your test numbers and turns them into your January maxes. Put yours in the My numbers tab too.")]},
    {label:"Mobility",time:"25–40 min",items:[I("Mobility flow and foam roll","2 rounds + 5 min",MOB)]}],
-  run:{title:"Baseline testing: fitness",rows:[RWU,["6–26 min","Fitness test","Yo-Yo IR1 or 120yd shuttle, one effort to completion."],["26–30 min","Cool-down","Walk and stretch."]]}}}
+  run:{title:"Baseline testing: bleep test",rows:[RWU,["6–26 min","Bleep test","Full bleep test: 20 m lanes, standard audio. Partners count shuttles, and a runner is out after two missed lines in a row. Your score sets your running pace group for January."],["26–30 min","Cool-down","Walk and stretch."]]}}}
 };
 const DEC_START=[D(2026,11,30),D(2026,12,7),D(2026,12,14)];
 const FALLWK={1:"Fall Week 15",2:"Fall Week 16",3:"Fall Week 17 (3-rep max testing)"};
@@ -730,8 +746,99 @@ function weekPhase(w){const m=w.title.split("·");return "Spring week "+(SC.inde
 function runFix(run){
   return {title:run.title,note:run.note,rows:run.rows.map(([t,l,x])=>[t.replace("-","–"),l,/top of sheet/i.test(x)?WU_RUN:x])};
 }
-function scFor(d){
+
+/* ---------- After-school running: VO2max plan (Jan 4 – Feb 19) ----------
+   Pace groups come from the Dec 17 bleep test. Each group trains one step above
+   its test, so Group 2 runs at the varsity Cooper pace. */
+const PACE={
+ 1:{bleep:"under 85",cooper:2700,lap:"1:47",r4:900,r3:675,r3f:710,c1:65,c2:70,mph:8.4},
+ 2:{bleep:"85–99",cooper:2900,lap:"1:39",r4:965,r3:725,r3f:760,c1:70,c2:75,mph:9.0},
+ 3:{bleep:"100–112",cooper:3100,lap:"1:33",r4:1035,r3:775,r3f:815,c1:75,c2:80,mph:9.6},
+ 4:{bleep:"113 or more",cooper:3300,lap:"1:27",r4:1100,r3:825,r3f:865,c1:80,c2:85,mph:10.3}
+};
+const PG=()=>PACE[S.pace]?+S.pace:0;
+const n0=x=>Number(x).toLocaleString("en-US");
+function pick(g,f){return g?f(PACE[g]):[1,2,3,4].map(i=>"G"+i+" "+f(PACE[i])).join(" · ");}
+const SOLO={
+ speed:"Any flat 30 yards works. Every sprint is all-out, with a full walk back between reps. For the 5-10-5, mark three lines 5 yards apart. Do the run warm-up first.",
+ flush:"Everything here works at home: an easy run or bike, then the prehab and mobility.",
+ tempo:"A football field works. Run 100 yards at a pace where you could still talk, then walk back in about 40 seconds. Do the run warm-up first.",
+ intervals:"Any loop or treadmill works. Run the reps hard but steady with an easy jog between, and let the timer run them. Do the run warm-up first.",
+ test:"This is a test day. If you miss it, tell a coach so you can make it up.",
+ bleep:"Do the Wednesday flush instead: 15 minutes easy, then the prehab and mobility. You’ll learn the turn at the full test."
+};
+function run1515(w,g){
+  const sp={1:["2 × 5 min",10,"3 min","c1","6–19 min","19–30 min"],2:["2 × 6 min",12,"3 min","c1","6–21 min","21–30 min"],
+            3:["3 × 5 min",10,"2½ min","c2","6–26 min","26–30 min"],4:["3 × 6 min",12,"2 min","c2","6–28 min","28–30 min"]}[Math.min(w,4)];
+  const [sets,reps,rest,ck,t1,t2]=sp, cone=pick(g,p=>p[ck]+" m");
+  const rows=[RWU,[t1,"15/15 runs",sets+" of 15/15. Run 15 seconds out to your cone, rest 15 seconds, run 15 seconds back, rest 15 seconds, and repeat. Your cone: "+cone+(w>=3?" (moved out 5 m from Week 3)":"")+". Easy walk for "+rest+" between sets."],
+    w<=2?[t2,"Cool-down + prehab","2 min walk, couch stretch 30 sec per side, then "+PREHAB.charAt(0).toLowerCase()+PREHAB.slice(1)]:[t2,"Cool-down","2 min walk, couch stretch 30 sec per side."]];
+  const yd=g?" ("+Math.round(PACE[g][ck]*1.094)+" yards)":"";
+  return {title:"15/15 intervals",kind:"1515",pace:true,rows,
+    note:"Fast, but well below sprint speed, so it’s fine after squats. Miss your cone twice in a row? Move it back 5 m for the rest of the session.",
+    timer:{cfg:{work:15,rest:15,rounds:reps},label:"Start one 15/15 set",title:"15/15 set: "+sets.split("×")[1].trim()},
+    solo:"Use a football field. Put a cone "+(g?PACE[g][ck]+" m"+yd:"your group’s distance")+" from the goal line and do the warm-up first. The timer beeps every 15 seconds through one set; restart it for each set, with the walk between."};
+}
+function runLong(w,g){
+  let reps,key,t1,t2,mins,n;
+  if(w===1){reps="3 × 3 min";key="r3";t1="6–19 min";t2="19–30 min";mins=3;n=3;}
+  else if(w===2){reps="4 × 3 min";key="r3";t1="6–24 min";t2="24–30 min";mins=3;n=4;}
+  else if(w===3){reps="3 × 4 min";key="r4";t1="6–22 min";t2="22–30 min";mins=4;n=3;}
+  else if(w===7){reps="5 × 3 min, about 5% faster";key="r3f";t1="6–27 min";t2="27–30 min";mins=3;n=5;}
+  else {reps="4 × 4 min";key="r4";t1="6–28 min";t2="28–30 min";mins=4;n=4;}
+  const jog=w===7?90:120, fast=w===7?1.05:1;
+  const dist=pick(g,p=>n0(p[key])+" m");
+  const rows=[RWU,[t1,mins+"-minute reps",reps+" at your group’s Cooper goal pace, with "+(jog===90?"90 sec":"2 min")+" of easy jogging between. Distance per rep: "+dist+". Run them hard but steady, about 8 out of 10: your last rep should match your first."],
+    [t2,w===1?"Cool-down + prehab":"Cool-down","3 min walk, hip and hamstring stretch."+(w===1?" Then "+PREHAB.charAt(0).toLowerCase()+PREHAB.slice(1):"")]];
+  const lap=pick(g,p=>p.lap+(fast>1?" minus 5 sec":""));
+  const mph=pick(g,p=>(Math.round(p.mph*fast*10)/10).toFixed(1)+" mph");
+  return {title:"Long intervals",kind:"long",pace:true,rows,
+    note:"Hit every rep distance two Thursdays in a row at a 7 out of 10 or easier? Tell a coach, and you move up a pace group.",
+    timer:{cfg:{work:mins*60,rest:jog,rounds:n},label:"Start the reps",title:reps},
+    solo:"On a 400 m track, run each lap at your split: "+lap+". On a treadmill at 1% incline: "+mph+". Anywhere else, run at a hard but steady 8 out of 10. Do the warm-up first; the timer runs the reps and the jogs."};
+}
+function bleepPractice(){
+  return {title:"Bleep test practice",kind:"bleep",rows:[RWU,["6–16 min","Bleep practice","Run the bleep test only through level 7 (61 shuttles, about 7 minutes), then everyone stops. Learn the turn: one foot over the line, turn on the beep, and never arrive early and wait."],["16–30 min","Prehab + mobility",PREHAB+" Then: "+MOB]],solo:SOLO.bleep};
+}
+function newRun(w,day,dow,g){
+  if(w>7)return null;
+  const t=day.title;
+  if(dow===4){const r=runLong(w,g);if(/^Lower 2/.test(t))r.note="Short week: Group B runs this right after a lower-body lift. If your daily check is 10 or below, do the flush instead. "+r.note;return r;}
+  if(/^Lower 1/.test(t))return run1515(w,g);
+  if(/^Upper 1/.test(t)){
+    const r=runFix(day.run);r.kind="speed";r.solo=SOLO.speed;
+    if(w>=5&&r.rows.length===4){r.title="Speed + repeat sprints";r.rows[2]=["14–26 min","Change of direction + repeat sprints",r.rows[2][2].replace(/\.$/,"")+". Then 1 set of repeat sprints: 6 × 30yd, 25 sec rest."];r.rows[3]=["26–30 min",r.rows[3][1],r.rows[3][2]];}
+    return r;
+  }
+  if(w===4&&dow===3)return bleepPractice();
+  const r=runFix(day.run);r.kind="flush";r.solo=SOLO.flush;return r;
+}
+/* December sessions: same runs as before, plus how to do them alone */
+function decRun(run,wk,dn){
+  const r=Object.assign({},run), t=run.title;
+  r.solo=/test/i.test(t)?SOLO.test:/tempo/i.test(t)?SOLO.tempo:/^speed/i.test(t)?SOLO.speed:/flush/i.test(t)?SOLO.flush:/interval/i.test(t)?SOLO.intervals:"";
+  if(dn==="Thu"&&wk===1)r.timer={cfg:{work:120,rest:120,rounds:3},label:"Start the reps",title:"3 × 2 min"};
+  if(dn==="Thu"&&wk===2)r.timer={cfg:{work:120,rest:120,rounds:4},label:"Start the reps",title:"4 × 2 min"};
+  return r;
+}
+/* Winter break (Dec 21 – Jan 3): three runs a week on your own */
+function breakRun(d,g){
+  const dow=d.getDay(); let run;
+  if(dow===3){
+    run={title:"4 × 4 min",kind:"long",pace:true,rows:[["0–10 min","Easy jog","10 minutes easy."],["10–34 min","4 × 4 min","4 × 4 min at your group’s Cooper goal pace, 2 min easy jog between. Distance per rep: "+pick(g,p=>n0(p.r4)+" m")+"."],["34–40 min","Cool-down","Walk and stretch."]],
+      timer:{cfg:{work:240,rest:120,rounds:4},label:"Start the reps",title:"4 × 4 min"},
+      soloHead:"How to hit your pace",solo:"On a 400 m track, run each lap at your split: "+pick(g,p=>p.lap)+". On a treadmill at 1% incline: "+pick(g,p=>p.mph.toFixed(1)+" mph")+". No way to measure it? Run at a hard 8 out of 10."};
+  } else if(dow===6){
+    run={title:"Easy run + strides",rows:[["25–30 min","Easy run","Conversational pace: you could talk the whole way."],["Then","Strides","6 × 15 sec at about 90%, with a walk back between."]]};
+  } else {
+    run={title:"Easy run",rows:[["25–30 min","Easy run","Conversational pace: you could talk the whole way."]]};
+  }
+  return {era:"break",phase:"Winter break: three runs a week on your own",run};
+}
+function scFor(d,pg){
   const dow=d.getDay(); // 0 Sun
+  if(pg===undefined)pg=PG();
+  if(isBreak(d)&&[1,3,6].includes(dow))return breakRun(d,pg);
   if(dow===0||dow===6)return null;
   const k=K(d);
   // December prep
@@ -742,10 +849,10 @@ function scFor(d){
       const wk=DEC[i+1];
       if(dn==="Fri")return {off:true,why:"Friday: no lifting or after-school running. Chess is 3:30–4:15 in Room B001."};
       const day=wk[dn];
-      return {era:"dec",wk:i+1,phase:"December prep week "+(i+1)+": "+wk.phase,rule:wk.rule,lift:{title:day.title,blocks:day.blocks},run:day.run,groupA:"Lift in class from your "+FALLWK[i+1]+" card"};
+      return {era:"dec",wk:i+1,phase:"December prep week "+(i+1)+": "+wk.phase,rule:wk.rule,lift:{title:day.title,blocks:day.blocks},run:decRun(day.run,i+1,dn),groupA:"Lift in class from your "+FALLWK[i+1]+" card"};
     }
   }
-  if(isBreak(d))return {off:true,why:"Winter break: no after-school sessions."};
+  if(isBreak(d))return {off:true,why:"Winter break: no after-school sessions. Your three runs this week are on Monday, Wednesday and Saturday."};
   if(NOSCHOOL[k])return {off:true,why:NOSCHOOL[k]+". No after-school session."};
   if(TESTWK[k])return {off:true,testing:true,why:"Testing week: testing replaces after-school lifting and running."};
   const e=SCDAY[k];if(!e)return null;
@@ -753,7 +860,7 @@ function scFor(d){
   if(day.off)return {off:true,why:dow===5?"Friday: no lifting or after-school running. Chess is 3:30–4:15 in Room B001.":"No school, so no after-school session."};
   const blocks=day.blocks.map(b=>({label:b.label.charAt(0)+b.label.slice(1).toLowerCase(),time:b.time.replace("-","–"),items:b.items.map(it=>it.n?Object.assign({},it,{n:it.n.replace(/ \(top of sheet\)/i,"")}):it)}));
   if(day.fin&&laneIdx()===2)blocks.push({label:"Off-season finisher (after school only)",items:day.fin.items.map(([n,rx])=>rx?{n,v:[rx]}:{n:n.split(" - ")[0],v:[n.split(" - ").slice(1).join(" - ")]})});
-  return {era:"jan",wk:e.wi+1,phase:weekPhase(w),notes:w.notes.concat(day.notes),lift:{title:day.title,blocks},run:runFix(day.run),groupA:"Lift in class"};
+  return {era:"jan",wk:e.wi+1,phase:weekPhase(w),notes:w.notes.concat(day.notes),lift:{title:day.title,blocks},run:newRun(e.wi+1,day,dow,pg)||runFix(day.run),groupA:"Lift in class"};
 }
 
 
@@ -1049,8 +1156,24 @@ function runHTML(run){
   return h;
 }
 
-const DEC_PLAYER={1:"Learn it week: new lifters learn every lift.",2:"Load it week: new lifters find their working weights.",3:"Testing week. Group B tests squat Monday, bench Tuesday, and hang clean and deadlift Wednesday. Group A tests in class. Jump and sprint tests are Tuesday after school, and the fitness test is Thursday after school."};
+const DEC_PLAYER={1:"Learn it week: new lifters learn every lift.",2:"Load it week: new lifters find their working weights.",3:"Testing week. Group B tests squat Monday, bench Tuesday, and hang clean and deadlift Wednesday. Group A tests in class. Jump and sprint tests are Tuesday after school, and the bleep test is Thursday after school. Your bleep score sets your running pace group for January."};
+function runBoxHTML(run){
+  let h='<div class="runbox"><h4>The run: '+esc(run.title)+'</h4>';
+  if(run.pace){const g=PG();h+='<p class="pace">'+(g?'Your pace group: Group '+g+' (Cooper goal '+n0(PACE[g].cooper)+' m)':'Showing all four pace groups. Pick yours in My settings to see only your numbers.')+'</p>';}
+  h+=runHTML(run);
+  if(run.timer)h+='<div class="row"><button class="btn" data-timer=\''+JSON.stringify(run.timer.cfg)+'\' data-title="'+esc(run.timer.title)+'">'+esc(run.timer.label)+'</button></div>';
+  if(run.solo)h+='<div class="solo"><b>'+esc(run.soloHead||'Can’t make it after school?')+'</b>'+esc(run.solo)+'</div>';
+  return h+'</div>';
+}
+function breakHTML(d,sc){
+  let h='<article class="ev" style="--k:var(--c-sc)"><div class="t"><b style="font-size:19px">Home</b><small>Any time today</small></div><div>';
+  h+='<p class="kind">Winter break running</p><h3>'+esc(sc.run.title)+'</h3>';
+  h+='<p class="note">Three runs a week over break (Monday, Wednesday and Saturday) keep the fitness December built. Never run two hard days in a row. Missed one? Don’t make it up by stacking hard days.</p>';
+  h+=runBoxHTML(sc.run);
+  return h+'</div></article>';
+}
 function scHTML(d,sc){
+  if(sc.era==="break")return breakHTML(d,sc);
   const g=G();
   const lift=sc.lift.title, run=sc.run.title;
   let h='<article class="ev" style="--k:var(--c-sc)"><div class="t"><b>3:30</b><small>After school</small></div><div>';
@@ -1065,7 +1188,8 @@ function scHTML(d,sc){
   h+='</ul>';
   const notes=(sc.era==="dec"?[DEC_PLAYER[sc.wk]]:[]).concat(sc.notes||[]).filter(Boolean);
   notes.forEach(n=>h+='<div class="alert">'+esc(n)+'</div>');
-  h+='<p class="note">Coaches post the workout in the weight room. Do the daily check when you arrive: rate sleep, soreness, energy and mood. If your total is 10 or below, tell a coach.</p>';
+  h+=runBoxHTML(sc.run);
+  h+='<p class="note">The lift is posted in the weight room. Do the daily check when you arrive: rate sleep, soreness, energy and mood. If your total is 10 or below, tell a coach.</p>';
   h+='</div></article>';
   return h;
 }
@@ -1269,10 +1393,10 @@ function renderGuide(){
   $("#main").innerHTML=`<div class="prose">
 <h2>Your normal week</h2>
 <div class="tablewrap"><table><thead><tr><th>Day</th><th>After school</th><th>At home</th><th>Night or weekend</th></tr></thead><tbody>
-<tr><td><strong>Monday</strong></td><td>Lower 1 (squat) + tempo run</td><td>Technical: first touch</td><td></td></tr>
+<tr><td><strong>Monday</strong></td><td>Lower 1 (squat) + 15/15 runs</td><td>Technical: first touch</td><td></td></tr>
 <tr><td><strong>Tuesday</strong></td><td>Upper 1 (bench) + speed</td><td>Technical: 1v1</td><td></td></tr>
 <tr><td><strong>Wednesday</strong></td><td>Lower 2 (hang clean, deadlift) + flush</td><td></td><td>Futsal 7:00–9:10, Main Gym (through Dec 16)</td></tr>
-<tr><td><strong>Thursday</strong></td><td>Upper 2 (push/pull) + intervals</td><td>Technical: turns, position, juggling</td><td></td></tr>
+<tr><td><strong>Thursday</strong></td><td>Upper 2 (push/pull) + long intervals</td><td>Technical: turns, position, juggling</td><td></td></tr>
 <tr><td><strong>Friday</strong></td><td>Chess 3:30–4:15, Room B001</td><td></td><td></td></tr>
 <tr><td><strong>Weekend</strong></td><td></td><td>Make up a missed technical session</td><td>Indoor games (through Dec 19)</td></tr>
 </tbody></table></div>
@@ -1286,15 +1410,32 @@ function renderGuide(){
 <h3>The calendar</h3>
 <ul><li><strong>Nov 30–Dec 4, Learn it:</strong> new lifters learn every lift.</li>
 <li><strong>Dec 7–11, Load it:</strong> new lifters find their working weights.</li>
-<li><strong>Dec 14–18, Test it:</strong> baseline lifting, jump, sprint and fitness tests.</li>
-<li><strong>Dec 21–Jan 4:</strong> winter break, no after-school sessions.</li>
+<li><strong>Dec 14–18, Test it:</strong> baseline lifting, jump and sprint tests, plus the bleep test on Thursday, which sets your running pace group.</li>
+<li><strong>Dec 21–Jan 4:</strong> winter break, no after-school sessions. Three runs a week on your own; the day-by-day tab shows them.</li>
 <li><strong>Jan 5–29, Reload:</strong> build strength and an aerobic base.</li>
-<li><strong>Feb 1–19, Drive:</strong> heavier lifts, faster speed work, repeat sprints.</li>
+<li><strong>Feb 1–19, Drive:</strong> heavier lifts, faster speed work, and a set of repeat sprints on speed days.</li>
 <li><strong>Feb 22–27, Testing week:</strong> technical and physical testing every day after school instead of lifting and running, with Saturday morning makeups. The day-by-day tab shows each day’s tests, where to be and what to bring.</li></ul>
 <h3>Every day</h3>
-<ul><li>The day-by-day tab tells you what kind of day it is and where to be. Coaches post the actual workout in the weight room.</li>
+<ul><li>The day-by-day tab tells you what kind of day it is and where to be. The lift is posted in the weight room. The run is written out step by step on the day-by-day tab, so you can do it on your own if you can’t make it.</li>
 <li>Do the daily check when you arrive: rate sleep, soreness, energy and mood out of 5 each. A total of 10 or below means tell a coach before you start.</li>
 <li>Monday–Thursday only. Fridays have no lifting or running.</li></ul>
+<h3>The running week</h3>
+<p>The runs are built to raise your aerobic engine (your VO2max), which is what the bleep test and the Cooper run measure. Two days a week work it hard.</p>
+<ul><li><strong>Monday, 15/15 runs:</strong> 15 seconds fast to your cone, 15 seconds rest, over and over.</li>
+<li><strong>Tuesday, speed:</strong> short all-out sprints and cuts with full rest.</li>
+<li><strong>Wednesday, flush:</strong> easy running, prehab and mobility. It’s what makes Thursday possible.</li>
+<li><strong>Thursday, long intervals:</strong> 3- or 4-minute reps at your Cooper goal pace.</li></ul>
+<h3>Running pace groups</h3>
+<p>Your Dec 17 bleep test puts you in a pace group, and each group trains one step above where it tested. Group 2 runs at the varsity Cooper pace. Pick your group in My settings and the day-by-day tab shows only your numbers.</p>
+<div class="tablewrap"><table><thead><tr><th>Group</th><th>Bleep test</th><th class="num">Cooper goal</th><th class="num">Lap split</th><th class="num">4-min rep</th><th class="num">Treadmill</th></tr></thead><tbody>
+<tr><td><strong>1</strong></td><td>under 85</td><td class="num">2,700 m</td><td class="num">1:47</td><td class="num">900 m</td><td class="num">8.4 mph</td></tr>
+<tr><td><strong>2</strong></td><td>85–99</td><td class="num">2,900 m</td><td class="num">1:39</td><td class="num">965 m</td><td class="num">9.0 mph</td></tr>
+<tr><td><strong>3</strong></td><td>100–112</td><td class="num">3,100 m</td><td class="num">1:33</td><td class="num">1,035 m</td><td class="num">9.6 mph</td></tr>
+<tr><td><strong>4</strong></td><td>113 or more</td><td class="num">3,300 m</td><td class="num">1:27</td><td class="num">1,100 m</td><td class="num">10.3 mph</td></tr>
+</tbody></table></div>
+<p class="note">Lap splits are for a 400 m track. Treadmill speeds are at a 1% incline.</p>
+<p><strong>Moving up:</strong> hit every Thursday rep distance two weeks in a row at a 7 out of 10 or easier, then tell a coach and you move up a group.</p>
+<p><strong>Can’t make it after school?</strong> Every run on the day-by-day tab has a box that says how to do it alone, and a timer button that beeps you through the reps.</p>
 
 <h2>Winter technical program</h2>
 <p>Every session is on the Technical tab, which opens to today’s session. Three sessions a week at home, 30 to 35 minutes each, Monday, Nov 30 through Thursday, Feb 25. Mondays are first touch and start with a 2-minute speed check. Tuesdays are 1v1: square up, sell the fake, escape with the outside of the foot. Thursdays are turns, a block for your position, a short striking block and a juggling record attempt.</p>
@@ -1539,8 +1680,10 @@ function runSummary(run){
 }
 function coachDayHTML(d){
   const k=K(d),rows=[];
-  const sc=scFor(d);
-  if(sc&&!sc.off){
+  const sc=scFor(d,0);
+  if(sc&&sc.era==="break"){
+    rows.push({t:"Home",sub:"on their own",k:"sc",p:"Winter break run",html:'<span class="cw">'+esc(sc.run.title)+'</span><ul>'+sc.run.rows.map(([t,l,x])=>'<li>'+esc(l+": "+x)+'</li>').join("")+'</ul>'});
+  } else if(sc&&!sc.off){
     const lift=sc.lift,run=sc.run;
     let w='<span class="cw">'+esc(lift.title)+'</span>';
     let det='<ul>';
@@ -1614,16 +1757,16 @@ const sF=$("#sFutsal");FTEAMS.slice().sort().forEach(t=>{const o=document.create
 function mineLine(){
   const p=[];
   if(S.grade)p.push(S.grade+"th grade"+(isMS()?" (middle school)":""));
-  if(G()&&G()!=="none")p.push("Group "+G());
+  if(G()&&G()!=="none")p.push("Group "+G()+(S.pace?", pace group "+S.pace:""));
   if(IN()&&IN()!=="none")p.push(IN()==="Varsity"?"Varsity indoor":"JV indoor");
   if(FU()&&FU()!=="none")p.push(S.futsal+" futsal");
   p.push("technical program"+(S.pos?" ("+S.pos+" channel)":""));
   const off=[];if(G()==="none")off.push("lifting");if(IN()==="none")off.push("indoor");if(FU()==="none")off.push("futsal");
   $("#mine").textContent=(p.length?"Showing: "+p.join(", ")+". ":"")+(off.length?"Hidden: "+off.join(", ")+".":"");
 }
-function syncSettings(){$("#sGrade").value=S.grade||"";const ms=isMS();["sGroup","sIndoor"].forEach(id=>{const el=$("#"+id);el.disabled=ms;el.closest("label").style.opacity=ms?".45":"";});$("#msNote").hidden=!ms;$("#msNote").textContent=isYoung()?"6th and 7th graders take part in the winter technical program and Friday chess. Futsal starts in 8th grade, and strength + speed and indoor games are for high school players, so those are hidden.":"8th graders take part in the winter technical program, Friday chess and Wednesday futsal. Strength + speed and indoor games are for high school players, so they’re hidden.";{const f=$("#sFutsal"),y=isYoung();f.disabled=y;f.closest("label").style.opacity=y?".45":"";}$("#sGroup").value=ms?"none":S.group;$("#sIndoor").value=ms?"none":S.indoor;$("#sFutsal").value=isYoung()?"none":S.futsal;$("#sPos").value=S.pos;mineLine();}
+function syncSettings(){$("#sGrade").value=S.grade||"";const ms=isMS();["sGroup","sPace","sIndoor"].forEach(id=>{const el=$("#"+id);el.disabled=ms;el.closest("label").style.opacity=ms?".45":"";});$("#msNote").hidden=!ms;$("#msNote").textContent=isYoung()?"6th and 7th graders take part in the winter technical program and Friday chess. Futsal starts in 8th grade, and strength + speed and indoor games are for high school players, so those are hidden.":"8th graders take part in the winter technical program, Friday chess and Wednesday futsal. Strength + speed and indoor games are for high school players, so they’re hidden.";{const f=$("#sFutsal"),y=isYoung();f.disabled=y;f.closest("label").style.opacity=y?".45":"";}$("#sGroup").value=ms?"none":S.group;$("#sIndoor").value=ms?"none":S.indoor;$("#sFutsal").value=isYoung()?"none":S.futsal;$("#sPace").value=S.pace||"";$("#sPos").value=S.pos;mineLine();}
 syncSettings();
-[["sGrade","grade"],["sGroup","group"],["sIndoor","indoor"],["sFutsal","futsal"],["sPos","pos"]].forEach(([id,key])=>$("#"+id).addEventListener("change",e=>{S[key]=e.target.value;saveS();syncSettings();render();}));
+[["sGrade","grade"],["sGroup","group"],["sPace","pace"],["sIndoor","indoor"],["sFutsal","futsal"],["sPos","pos"]].forEach(([id,key])=>$("#"+id).addEventListener("change",e=>{S[key]=e.target.value;saveS();syncSettings();render();}));
 $("#setBtn").addEventListener("click",()=>{const s=$("#settings"),on=!s.classList.contains("on");s.classList.toggle("on",on);$("#setBtn").setAttribute("aria-expanded",String(on));});
 if(!S.group&&!S.indoor&&!S.futsal&&!store.get("hub-settings",null)){$("#settings").classList.add("on");$("#setBtn").setAttribute("aria-expanded","true");}
 
