@@ -281,6 +281,33 @@ tr.me td{background:var(--hl)}
   .rows .r{grid-template-columns:62px minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.goals{margin:6px 0 4px}
+.goals h4{margin:12px 0 0;font:700 13px/1.2 "Barlow",sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.gfocus{font-weight:600;margin:0 0 4px}
+.gl{list-style:none;padding:0;margin:2px 0 6px}
+.gl li{display:block;padding:7px 0;border-bottom:1px dashed var(--rule);font-weight:400;background:none}
+.gl li:last-child{border-bottom:0}
+.gl .gn{font-weight:600}
+.gl .gc{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
+.gl .gt{display:inline-block;font-weight:700;font-variant-numeric:tabular-nums;background:var(--hl);border-radius:4px;padding:0 7px;margin-left:6px}
+.gl .gd{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.gmini{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+.gdef dt{font-weight:700;margin-top:10px}
+.gdef dd{margin:2px 0 0;font-size:15px}
+.gdef dd span{color:var(--muted)}
+.vgroup{margin:22px 0 0}
+.vgroup h3{margin:0 0 6px}
+.vlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.vlist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.vnum{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 "Barlow Condensed",sans-serif;background:var(--hl);color:var(--ink)}
+.vtitle{flex:1;min-width:0;font-weight:600}
+.vtitle small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.yt{flex:none;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:6px;background:#cc0000;color:#fff;text-decoration:none;font:600 15px "Barlow",sans-serif}
+.yt:hover{background:#a80000}
+.yt svg{width:18px;height:18px;fill:currentColor}
+.vlist li.soon .vtitle{color:var(--muted)}
+.vlist li.soon .vnum{background:transparent;border:1.5px dashed var(--rule);color:var(--muted)}
+.vsoon{flex:none;font-size:14px;color:var(--muted);padding:8px 4px}
 </style>
 </head>
 <body>
@@ -365,6 +392,7 @@ tr.me td{background:var(--hl)}
     <button class="tab" role="tab" data-view="futsal">Futsal</button>
     <button class="tab" role="tab" data-view="indoor">Indoor</button>
     <button class="tab" role="tab" data-view="standards">Varsity standards</button>
+    <button class="tab" role="tab" data-view="academy">Academy videos</button>
     <button class="tab" role="tab" data-view="coach" id="coachTab" hidden>Coach view</button>
   </nav>
   <main id="main"></main>
@@ -1047,6 +1075,29 @@ const INDOOR=[
  {date:D(2026,12,19),level:"Varsity",opp:"Sioux City North",time:"12:00 PM",h:12,field:2},
  {date:D(2026,12,19),level:"Junior Varsity",opp:"Sporting NE FC B Gold",time:"4:00 PM",h:16,field:1}
 ];
+/* Game goals, from the Varsity and JV indoor tracking workbooks.
+   r: f = Focus goal, m = Maintenance (keep it going), a = award tally (no target). */
+const IGOALS={"G":{"Varsity":[{"n":1,"date":"2026-11-14","opp":"Omaha Westview","focus":"Rondo out of the back","goals":[{"c":"RS","nm":"Rondo sequences","r":"f","t":"≥ 6"},{"c":"CMC","nm":"Center-mid connections (donut hole)","r":"f","t":"≥ 20 (≥ 10 each half)"},{"c":"OHG","nm":"Own-half giveaways","r":"f","t":"≤ 6"},{"c":"CB","nm":"2v1 combos","r":"m","t":"≥ 6 attempts"},{"c":"HR","nm":"High regains","r":"m","t":"≥ 5"},{"c":"TO","nm":"Take-ons","r":"a","t":null}]},{"n":2,"date":"2026-11-21","opp":"Millard South","focus":"Press from the front","goals":[{"c":"HR","nm":"High regains","r":"f","t":"≥ 8"},{"c":"FE","nm":"Forced errors","r":"f","t":"≥ 5"},{"c":"R10","nm":"Regain to shot (within 10 seconds)","r":"f","t":"≥ 2"},{"c":"RS","nm":"Rondo sequences","r":"m","t":"≥ 6"},{"c":"TO","nm":"Take-ons","r":"m","t":"≥ 8 attempts"},{"c":"CB","nm":"2v1 combos","r":"a","t":null}]},{"n":3,"date":"2026-11-22","opp":"Papio South","focus":"1v1 and 2v1 in the final third","goals":[{"c":"TO","nm":"Take-ons","r":"f","t":"≥ 12 attempts, ≥ 5 successes"},{"c":"CB","nm":"2v1 combos","r":"f","t":"≥ 10 attempts, ≥ 5 completed"},{"c":"CC","nm":"Chances created","r":"f","t":"≥ 6"},{"c":"RS","nm":"Rondo sequences","r":"m","t":"≥ 6"},{"c":"HR","nm":"High regains","r":"m","t":"≥ 6"}]},{"n":4,"date":"2026-12-12","opp":"Omaha Central","focus":"Link: rondo to final third","goals":[{"c":"RS","nm":"Rondo sequences","r":"f","t":"≥ 8"},{"c":"CMC","nm":"Center-mid connections (donut hole)","r":"f","t":"≥ 20 (≥ 10 each half)"},{"c":"RFT","nm":"Rondo-to-final-third","r":"f","t":"≥ 6"},{"c":"CB","nm":"2v1 combos","r":"m","t":"≥ 5 completed"},{"c":"HR","nm":"High regains","r":"m","t":"≥ 6"},{"c":"TO","nm":"Take-ons","r":"a","t":null}]},{"n":5,"date":"2026-12-13","opp":"Millard North","focus":"Link: press to combo","goals":[{"c":"HR","nm":"High regains","r":"f","t":"≥ 10"},{"c":"R10","nm":"Regain to shot (within 10 seconds)","r":"f","t":"≥ 3"},{"c":"CC","nm":"Chances created","r":"f","t":"≥ 7"},{"c":"OHG","nm":"Own-half giveaways","r":"m","t":"≤ 5"},{"c":"RS","nm":"Rondo sequences","r":"m","t":"≥ 7"},{"c":"TO","nm":"Take-ons","r":"a","t":null},{"c":"CB","nm":"2v1 combos","r":"a","t":null}]},{"n":6,"date":"2026-12-19","opp":"Sioux City North","focus":"Session 1 test","goals":[{"c":"RS","nm":"Rondo sequences","r":"f","t":"≥ 8"},{"c":"OHG","nm":"Own-half giveaways","r":"f","t":"≤ 5"},{"c":"TO","nm":"Take-ons","r":"f","t":"≥ 6 successes"},{"c":"CB","nm":"2v1 combos","r":"f","t":"≥ 6 completed"},{"c":"CC","nm":"Chances created","r":"f","t":"≥ 7"},{"c":"HR","nm":"High regains","r":"f","t":"≥ 10"}]},{"n":7,"date":null,"opp":null,"focus":"Rondo under pressure","goals":[{"c":"RS","nm":"Rondo sequences","r":"f","t":"≥ 10"},{"c":"CMC","nm":"Center-mid connections (donut hole)","r":"f","t":"≥ 20 (≥ 10 each half)"},{"c":"OHG","nm":"Own-half giveaways","r":"f","t":"≤ 4"},{"c":"CC","nm":"Chances created","r":"m","t":"≥ 7"},{"c":"HR","nm":"High regains","r":"m","t":"≥ 8"},{"c":"TO","nm":"Take-ons","r":"a","t":null},{"c":"CB","nm":"2v1 combos","r":"a","t":null}]},{"n":8,"date":null,"opp":null,"focus":"Press with a trap","goals":[{"c":"HR","nm":"High regains","r":"f","t":"≥ 12"},{"c":"FE","nm":"Forced errors","r":"f","t":"≥ 7"},{"c":"R10","nm":"Regain to shot (within 10 seconds)","r":"f","t":"≥ 4"},{"c":"RS","nm":"Rondo sequences","r":"m","t":"≥ 8"},{"c":"CB","nm":"2v1 combos","r":"m","t":"≥ 6 completed"},{"c":"TO","nm":"Take-ons","r":"a","t":null}]},{"n":9,"date":null,"opp":null,"focus":"Final third with end product","goals":[{"c":"TO","nm":"Take-ons","r":"f","t":"≥ 7 successes at ≥ 45%"},{"c":"CB","nm":"2v1 combos","r":"f","t":"≥ 8 completed"},{"c":"CC","nm":"Chances created","r":"f","t":"≥ 9"},{"c":"SOT","nm":"Shots on target from chances created","r":"f","t":"≥ 4"},{"c":"RS","nm":"Rondo sequences","r":"m","t":"≥ 8"},{"c":"HR","nm":"High regains","r":"m","t":"≥ 9"}]},{"n":10,"date":null,"opp":null,"focus":"Full chain from the back","goals":[{"c":"RFT","nm":"Rondo-to-final-third","r":"f","t":"≥ 9"},{"c":"CB","nm":"2v1 combos","r":"f","t":"≥ 7 completed"},{"c":"CC","nm":"Chances created","r":"f","t":"≥ 8"},{"c":"OHG","nm":"Own-half giveaways","r":"m","t":"≤ 4"},{"c":"HR","nm":"High regains","r":"m","t":"≥ 10"},{"c":"TO","nm":"Take-ons","r":"a","t":null}]},{"n":11,"date":null,"opp":null,"focus":"Full chain from the press","goals":[{"c":"HR","nm":"High regains","r":"f","t":"≥ 12"},{"c":"R10","nm":"Regain to shot (within 10 seconds)","r":"f","t":"≥ 5"},{"c":"FE","nm":"Forced errors","r":"f","t":"≥ 7"},{"c":"RS","nm":"Rondo sequences","r":"m","t":"≥ 9"},{"c":"TO","nm":"Take-ons","r":"m","t":"≥ 6 successes"},{"c":"CB","nm":"2v1 combos","r":"a","t":null}]},{"n":12,"date":null,"opp":null,"focus":"Spring-readiness exam","goals":[{"c":"RS","nm":"Rondo sequences","r":"f","t":"≥ 10"},{"c":"CMC","nm":"Center-mid connections (donut hole)","r":"f","t":"≥ 20 (≥ 10 each half)"},{"c":"OHG","nm":"Own-half giveaways","r":"f","t":"≤ 4"},{"c":"TO","nm":"Take-ons","r":"f","t":"≥ 7 successes"},{"c":"CB","nm":"2v1 combos","r":"f","t":"≥ 8 completed"},{"c":"CC","nm":"Chances created","r":"f","t":"≥ 9"},{"c":"HR","nm":"High regains","r":"f","t":"≥ 12"},{"c":"R10","nm":"Regain to shot (within 10 seconds)","r":"f","t":"≥ 4"}]}],"Junior Varsity":[{"n":1,"date":"2026-11-14","opp":"Millard North","focus":"Find the donut","goals":[{"c":"DC","nm":"Donut checks","r":"f","t":"≥ 50%"},{"c":"HT","nm":"Hole touches","r":"f","t":"≥ 6"},{"c":"CR","nm":"Counterpress reactions","r":"m","t":"≥ 50%"},{"c":"TH","nm":"Turns in the hole","r":"a","t":null},{"c":"5R","nm":"5-second regains","r":"a","t":null}]},{"n":2,"date":"2026-11-21","opp":"Ralston","focus":"Feed the hole","goals":[{"c":"HT","nm":"Hole touches","r":"f","t":"≥ 10"},{"c":"TH","nm":"Turns in the hole","r":"f","t":"≥ 3"},{"c":"DC","nm":"Donut checks","r":"f","t":"≥ 55%"},{"c":"FTE","nm":"Final-third entries (center vs. wide)","r":"m","t":"≥ 30% center"},{"c":"CR","nm":"Counterpress reactions","r":"m","t":"≥ 50%"},{"c":"5R","nm":"5-second regains","r":"a","t":null}]},{"n":3,"date":"2026-12-05","opp":"Papio South","focus":"Counterpress","goals":[{"c":"CR","nm":"Counterpress reactions","r":"f","t":"≥ 65%"},{"c":"5R","nm":"5-second regains","r":"f","t":"≥ 4"},{"c":"CSA","nm":"Counter shots allowed","r":"f","t":"≤ 5"},{"c":"BE","nm":"Ball exposures","r":"m","t":"< 10"},{"c":"OHG","nm":"Own-half giveaways","r":"m","t":"≤ 8"},{"c":"TH","nm":"Turns in the hole","r":"a","t":null}]},{"n":4,"date":"2026-12-12","opp":"Omaha Westview","focus":"Through the middle","goals":[{"c":"CP","nm":"Central progressions","r":"f","t":"≥ 8"},{"c":"FTE","nm":"Final-third entries (center vs. wide)","r":"f","t":"≥ 40% center"},{"c":"TH","nm":"Turns in the hole","r":"f","t":"≥ 4"},{"c":"DC","nm":"Donut checks","r":"m","t":"≥ 60%"},{"c":"CR","nm":"Counterpress reactions","r":"m","t":"≥ 60%"},{"c":"HT","nm":"Hole touches","r":"a","t":null},{"c":"5R","nm":"5-second regains","r":"a","t":null}]},{"n":5,"date":"2026-12-13","opp":"Sioux City North","focus":"Link: shape to counterpress","goals":[{"c":"DC","nm":"Donut checks","r":"f","t":"≥ 65%"},{"c":"CR","nm":"Counterpress reactions","r":"f","t":"≥ 70%"},{"c":"5R","nm":"5-second regains","r":"f","t":"≥ 5"},{"c":"HT","nm":"Hole touches","r":"m","t":"≥ 10"},{"c":"CP","nm":"Central progressions","r":"m","t":"≥ 8"},{"c":"TH","nm":"Turns in the hole","r":"a","t":null}]},{"n":6,"date":"2026-12-19","opp":"SOFC B Gold U18/U19","focus":"Session 1 test","goals":[{"c":"DC","nm":"Donut checks","r":"f","t":"≥ 65%"},{"c":"HT","nm":"Hole touches","r":"f","t":"≥ 12"},{"c":"CP","nm":"Central progressions","r":"f","t":"≥ 10"},{"c":"FTE","nm":"Final-third entries (center vs. wide)","r":"f","t":"≥ 40% center"},{"c":"CR","nm":"Counterpress reactions","r":"f","t":"≥ 70%"},{"c":"5R","nm":"5-second regains","r":"f","t":"≥ 5"},{"c":"TH","nm":"Turns in the hole","r":"a","t":null}]},{"n":7,"date":null,"opp":null,"focus":"Donut under pressure","goals":[{"c":"DC","nm":"Donut checks","r":"f","t":"≥ 70%"},{"c":"HT","nm":"Hole touches","r":"f","t":"≥ 14"},{"c":"TH","nm":"Turns in the hole","r":"f","t":"≥ 6"},{"c":"CP","nm":"Central progressions","r":"m","t":"≥ 10"},{"c":"CR","nm":"Counterpress reactions","r":"m","t":"≥ 70%"},{"c":"5R","nm":"5-second regains","r":"a","t":null}]},{"n":8,"date":null,"opp":null,"focus":"Sharper counterpress","goals":[{"c":"CR","nm":"Counterpress reactions","r":"f","t":"≥ 75%"},{"c":"5R","nm":"5-second regains","r":"f","t":"≥ 6"},{"c":"CSA","nm":"Counter shots allowed","r":"f","t":"≤ 3"},{"c":"DC","nm":"Donut checks","r":"m","t":"≥ 70%"},{"c":"HT","nm":"Hole touches","r":"m","t":"≥ 12"},{"c":"TH","nm":"Turns in the hole","r":"a","t":null}]},{"n":9,"date":null,"opp":null,"focus":"Middle with purpose","goals":[{"c":"CP","nm":"Central progressions","r":"f","t":"≥ 12"},{"c":"FTE","nm":"Final-third entries (center vs. wide)","r":"f","t":"≥ 50% center"},{"c":"TH","nm":"Turns in the hole","r":"f","t":"≥ 7"},{"c":"DC","nm":"Donut checks","r":"m","t":"≥ 70%"},{"c":"CR","nm":"Counterpress reactions","r":"m","t":"≥ 75%"},{"c":"HT","nm":"Hole touches","r":"a","t":null},{"c":"5R","nm":"5-second regains","r":"a","t":null}]},{"n":10,"date":null,"opp":null,"focus":"Everyone plays the hole","goals":[{"c":"HT","nm":"Hole touches","r":"f","t":"≥ 15, with ≥ 5 different receivers"},{"c":"DC","nm":"Donut checks","r":"f","t":"≥ 75%"},{"c":"CP","nm":"Central progressions","r":"m","t":"≥ 12"},{"c":"5R","nm":"5-second regains","r":"m","t":"≥ 6"},{"c":"TH","nm":"Turns in the hole","r":"a","t":null}]},{"n":11,"date":null,"opp":null,"focus":"Lose it, win it, play through","goals":[{"c":"5R","nm":"5-second regains","r":"f","t":"≥ 7"},{"c":"CR","nm":"Counterpress reactions","r":"f","t":"≥ 80%"},{"c":"CP","nm":"Central progressions","r":"f","t":"≥ 12"},{"c":"FTE","nm":"Final-third entries (center vs. wide)","r":"m","t":"≥ 50% center"},{"c":"DC","nm":"Donut checks","r":"m","t":"≥ 75%"},{"c":"HT","nm":"Hole touches","r":"a","t":null},{"c":"TH","nm":"Turns in the hole","r":"a","t":null}]},{"n":12,"date":null,"opp":null,"focus":"Varsity-readiness exam","goals":[{"c":"DC","nm":"Donut checks","r":"f","t":"≥ 75%"},{"c":"HT","nm":"Hole touches","r":"f","t":"≥ 15"},{"c":"TH","nm":"Turns in the hole","r":"f","t":"≥ 7"},{"c":"CP","nm":"Central progressions","r":"f","t":"≥ 12"},{"c":"FTE","nm":"Final-third entries (center vs. wide)","r":"f","t":"≥ 50% center"},{"c":"CR","nm":"Counterpress reactions","r":"f","t":"≥ 80%"},{"c":"5R","nm":"5-second regains","r":"f","t":"≥ 7"},{"c":"CSA","nm":"Counter shots allowed","r":"f","t":"≤ 3"}]}]},"DEF":{"Varsity":{"RS":{"nm":"Rondo sequences","yes":"5+ straight completed passes by us while the ball stays in our back or middle third. A 12-pass run counts once.","no":"Runs that include a deflection we recover."},"CMC":{"nm":"Center-mid connections","yes":"A completed pass from one of our center mids to another center mid, anywhere on the field. These are the donut-hole connections.","no":"Incomplete or intercepted passes, and passes between a center mid and any other position."},"OHG":{"nm":"Own-half giveaways","yes":"We lose the ball in our half by misplaced pass, heavy touch, or being dispossessed.","no":"A contested 50/50, or a foul we win."},"CB":{"nm":"2v1 combos","yes":"Two attackers combine to beat one defender in the final third: wall pass, overlap, underlap, third-man run, takeover. Completed = an attacker ends up past the defender in control.","no":"A simple square pass with no defender eliminated."},"TO":{"nm":"Take-ons","yes":"A player in the final third dribbles at a defender to beat him. Success = past him with the ball, or a foul won.","no":"Shielding, or dribbling into open space with no defender engaged."},"HR":{"nm":"High regains","yes":"We win possession in the opponent's half: tackle, interception, or recovering a forced error.","no":"Picking up a ball they gave away with no pressure on it."},"FE":{"nm":"Forced errors","yes":"Under our press, the opponent puts the ball out of play or hits an aimless long ball.","no":"Long balls they clearly chose and played to a target."},"R10":{"nm":"Regain to shot","yes":"We shoot within 10 seconds of a high regain.","no":"Shots after we reset or recycle possession."},"CC":{"nm":"Chances created","yes":"A shot, or a pass into the area in front of goal that reaches a teammate, within 3 seconds of a successful take-on or completed combo.","no":"Shots from outside the arc unrelated to a take-on or combo."},"RFT":{"nm":"Rondo-to-final-third","yes":"A rondo sequence or center-mid connection ends with the ball entering the final third under our control.","no":"Long clearances that happen to land with us."},"SOT":{"nm":"Shots on target from chances created","yes":"A shot on target (saved or scored) that came from a chance created.","no":"Blocked shots, misses, and shots that did not come from a take-on or combo."}},"Junior Varsity":{"DC":{"nm":"Donut checks","yes":"One check per settled possession with the GK or a back. Full donut = hole occupied centrally between their lines + width on both sides + a forward stretching them high.","no":"Checks during transitions or scrambles."},"HT":{"nm":"Hole touches","yes":"A player in the hole receives a pass in control.","no":"Receiving in the hole with his back to goal and immediately losing it."},"TH":{"nm":"Turns in the hole","yes":"A hole touch where the player turns to face goal, or plays forward first time.","no":"Bouncing it back to the passer."},"CR":{"nm":"Counterpress reactions","yes":"After each open-play turnover, ✓ if the nearest player is pressing the ball within about 3 seconds, ✗ if not.","no":"Turnovers from shots, or balls out of play."},"5R":{"nm":"5-second regains","yes":"We win the ball back within 5 seconds of losing it.","no":"Regains after the opponent has settled possession."},"FTE":{"nm":"Final-third entries","yes":"Every time we enter the final third in control: mark Center if through the middle channel, Wide if down a flank.","no":"Long clearances that happen to land with us."},"CSA":{"nm":"Counter shots allowed","yes":"The opponent shoots within 10 seconds of our turnover.","no":"Shots from set pieces."},"CP":{"nm":"Central progressions","yes":"A pass or dribble through the middle channel that moves the ball past at least one opponent line.","no":"Passes that stay in front of their first line."},"OHG":{"nm":"Own-half giveaways","yes":"We lose the ball in our half by misplaced pass, heavy touch, or being dispossessed.","no":"A contested 50/50, or a foul we win."},"BE":{"nm":"Ball exposures","yes":"A player turns or touches the ball in a way that unnecessarily exposes it to a tackle by a defender: turning into pressure, a heavy or loose touch toward a defender, or showing the ball instead of shielding it. Count it even if we keep the ball.","no":"A take-on where the player means to beat the defender, or a touch under pressure when there was no safer option."}}}};
+const ROLE_H={f:"Focus goals",m:"Keep it going",a:"Also tallied for player awards"};
+function gameGoals(g){return (IGOALS.G[g.level]||[]).find(x=>x.date===K(g.date));}
+function gDef(lv,c){return (IGOALS.DEF[lv]||{})[c]||IGOALS.DEF.Varsity[c]||IGOALS.DEF["Junior Varsity"][c];}
+function fmtT(t){return String(t).replace(/≥\s*(\d+%?)/g,"$1+").replace(/≤\s*(\d+)/g,"$1 or fewer").replace(/<\s*(\d+)/g,"fewer than $1");}
+const PCT_HINT={DC:"of donut checks are a full donut",CR:"of turnovers pressed within 3 sec"};
+function goalsHTML(lv,gm,withDef){
+  let h='<div class="goals"><p class="gfocus">Game focus: '+esc(gm.focus)+'</p>';
+  for(const r of ["f","m"]){
+    const L=gm.goals.filter(x=>x.r===r);if(!L.length)continue;
+    h+='<h4>'+ROLE_H[r]+'</h4><ul class="gl">';
+    L.forEach(x=>{const d=gDef(lv,x.c);const pct=/%/.test(x.t)&&PCT_HINT[x.c];
+      h+='<li><span><span class="gn">'+esc(x.nm)+'</span><span class="gc">'+esc(x.c)+'</span></span><span class="gt">'+esc(fmtT(x.t))+'</span>'+
+       ((withDef&&d)||pct?'<span class="gd">'+(pct?esc(fmtT(x.t))+' '+PCT_HINT[x.c]+'. ':'')+(withDef&&d?esc(d.yes):'')+'</span>':'')+'</li>';});
+    h+='</ul>';
+  }
+  const A=gm.goals.filter(x=>x.r==="a");
+  if(A.length)h+='<p class="note">'+ROLE_H.a+': '+A.map(x=>esc(x.nm)).join(", ")+'.</p>';
+  return h+'</div>';
+}
+function goalsLine(gm,r){return gm.goals.filter(x=>x.r===r).map(x=>x.nm+" "+fmtT(x.t)).join("; ");}
 const IROSTER={
  "Varsity":[[12,"Isaac Beitel"],[11,"Quentin Bretey"],[12,"Pearson Gamerl"],[10,"Oliver Gordon"],[12,"Micah Holtam"],[12,"Matthew Ott",1],[12,"Trey Pacas"],[12,"Tristan Pritchard"],[11,"Noah Schluchter"],[12,"Alex Sharko"],[12,"Dylan Somchana"],[12,"Micah Timm"],[12,"Amaan Vakkayil"],[12,"Landon Van Auken"],[10,"Stone Waggoner"],[12,"Gavin Wilson"]],
  "Junior Varsity":[[9,"Kamron Connor"],[9,"Owen Edwards"],[9,"Roydel Garcia Gonzalez"],[10,"Grady Harnisch"],[10,"Evan Harries"],[9,"Eli Hataway"],[9,"Surya Krishnanunny"],[9,"Peter Muhlbauer",1],[10,"Thomas Ott",1],[9,"Cameron Ringenberg"],[9,"Wyatt Schulz"],[9,"Logan Thomas"],[10,"Adaan Vakkayil"],[9,"Roberto Villegas"],[9,"Dexter Wagner"],[10,"Carson Wutzke"]]
@@ -1240,8 +1291,8 @@ function meetHTML(d){
   h+='<p class="kind">Indoor team meeting, '+ROOM+'</p><h3>'+esc(lab)+' meeting for this weekend’s '+(games.length>1?'games':'game')+'</h3>';
   if(T.length===2)h+='<p>Varsity and JV both play this weekend, so both teams meet together, at the same time and in the same room.</p>';
   h+='<ul class="who">';
-  games.forEach(g=>{h+='<li'+(IN()===g.level?' class="me"':'')+'><b>'+DAYFULL[g.date.getDay()]+', '+short(g.date)+'</b>&nbsp; '+shortTeam(g.level)+' vs '+esc(g.opp)+', '+g.time+', Field '+g.field+'</li>';});
-  h+='</ul><p class="note">Chess starts right after, 4:00–4:30, in the same room.</p>';
+  games.forEach(g=>{h+='<li'+(IN()===g.level?' class="me"':'')+'><b>'+DAYFULL[g.date.getDay()]+', '+short(g.date)+'</b>&nbsp; '+shortTeam(g.level)+' vs '+esc(g.opp)+', '+g.time+', Field '+g.field+(gameGoals(g)?'<span class="gmini"><b>Focus: '+esc(gameGoals(g).focus)+'.</b> '+esc(goalsLine(gameGoals(g),"f"))+'</span>':'')+'</li>';});
+  h+='</ul><p class="note">Full goals with what counts are on each game’s card and the Indoor games tab. Chess starts right after, 4:00–4:30, in the same room.</p>';
   return h+'</div></article>';
 }
 
@@ -1268,7 +1319,8 @@ function indoorHTML(g){
   return '<article class="ev" style="--k:var(--c-indoor)"><div class="t"><b>'+t+'</b><small>'+ap+', Field '+g.field+'</small></div><div>'+
     '<p class="kind">Indoor game, '+esc(g.level)+'</p><h3>'+(g.level==="Varsity"?"Varsity":"JV")+' vs '+esc(g.opp)+'</h3>'+
     '<p>Kickoff '+esc(g.time)+' on Field '+g.field+'.'+(mine?' This is your team.':'')+'</p>'+
-    '<p class="note">Roster is on the Indoor games tab.</p></div></article>';
+    (gameGoals(g)?goalsHTML(g.level,gameGoals(g),true):'')+
+    '<p class="note">Roster and every game’s goals are on the Indoor games tab.</p></div></article>';
 }
 
 /* technical */
@@ -1413,10 +1465,31 @@ function renderFutsal(){
    RENDER: INDOOR
    ========================================================= */
 function renderIndoor(){
-  let h='<div class="prose"><h2>Weekend indoor games</h2><p>Winter session 1. Times and fields are below. The Friday before each game weekend, the teams playing meet 3:30–4:00 in the Health Room (B001). '+(IN()&&IN()!=="none"?'Your team is highlighted.':(isMS()?'Indoor games are for high school players, so they’re hidden from your day-by-day view.':IN()==="none"?'You’re set as not participating, so these games are hidden from your day-by-day view.':'Set your team in My settings to highlight your games.'))+'</p>';
+  let h='<div class="prose"><h2>Weekend indoor games</h2><p>Winter session 1. Times and fields are below, with each game’s goals further down. The Friday before each game weekend, the teams playing meet 3:30–4:00 in the Health Room (B001). '+(IN()&&IN()!=="none"?'Your team is highlighted.':(isMS()?'Indoor games are for high school players, so they’re hidden from your day-by-day view.':IN()==="none"?'You’re set as not participating, so these games are hidden from your day-by-day view.':'Set your team in My settings to highlight your games.'))+'</p>';
   h+='<div class="tablewrap"><table><thead><tr><th>Date</th><th>Team</th><th>Opponent</th><th>Kickoff</th><th>Field</th></tr></thead><tbody>';
-  INDOOR.forEach(g=>{h+='<tr'+(IN()===g.level?' class="me"':'')+'><td>'+DAYFULL[g.date.getDay()].slice(0,3)+', '+short(g.date)+'</td><td>'+(g.level==="Varsity"?"Varsity":"JV")+'</td><td><strong>'+esc(g.opp)+'</strong></td><td>'+g.time+'</td><td>'+g.field+'</td></tr>';});
-  h+='</tbody></table></div><h3>Rosters</h3><div class="rosters">';
+  INDOOR.forEach(g=>{h+='<tr'+(IN()===g.level?' class="me"':'')+'><td>'+DAYFULL[g.date.getDay()].slice(0,3)+', '+short(g.date)+'</td><td>'+(g.level==="Varsity"?"Varsity":"JV")+'</td><td><strong>'+esc(g.opp)+'</strong>'+(gameGoals(g)?'<br><span class="note">'+esc(gameGoals(g).focus)+'</span>':'')+'</td><td>'+g.time+'</td><td>'+g.field+'</td></tr>';});
+  h+='</tbody></table></div>';
+  h+='<h2 id="goals">Game goals</h2><p>Every indoor game has a focus and a few goals we track. Trackers count them during the game. Focus goals are what the game is about; “keep it going” goals are skills from earlier games we don’t want to lose. Targets assume two 25-minute halves.</p>';
+  const lvs=IN()==="Varsity"?["Varsity","Junior Varsity"]:["Junior Varsity","Varsity"];
+  if(IN()==="Varsity"||!IN()||IN()==="none"||isMS())lvs.sort((a,b)=>a==="Varsity"?-1:1);
+  for(const lv of lvs){
+    const L=IGOALS.G[lv], nm=lv==="Varsity"?"Varsity":"JV";
+    const nxt=L.find(x=>x.date&&x.date>=K(TODAY));
+    h+='<h3>'+nm+(IN()===lv?' <small>(your team)</small>':'')+'</h3>';
+    L.filter(x=>x.date).forEach(x=>{
+      const dt=new Date(x.date+"T00:00:00"), past=x.date<K(TODAY);
+      h+='<details class="part"'+(x===nxt?' open':'')+'><summary><span class="st">Game '+x.n+' · vs '+esc(x.opp)+'</span><span class="sm">'+DAYFULL[dt.getDay()].slice(0,3)+', '+short(dt)+(past?' · played':x===nxt?' · next':'')+'</span></summary><div class="pbody">'+goalsHTML(lv,x,true)+'</div></details>';
+    });
+    const S2=L.filter(x=>!x.date);
+    if(S2.length){
+      h+='<p class="note" style="margin-top:14px">Session 2, dates to come:</p>';
+      S2.forEach(x=>{h+='<details class="part"><summary><span class="st">Game '+x.n+' · '+esc(x.focus)+'</span><span class="sm">Session 2</span></summary><div class="pbody">'+goalsHTML(lv,x,true)+'</div></details>';});
+    }
+    h+='<details class="part"><summary><span class="st">What '+nm+' trackers count</span><span class="sm">'+Object.keys(IGOALS.DEF[lv]).length+' stats</span></summary><div class="pbody"><dl class="gdef">';
+    for(const [c,d] of Object.entries(IGOALS.DEF[lv]))h+='<dt>'+esc(d.nm)+' <span class="gc">'+esc(c)+'</span></dt><dd>'+esc(d.yes)+' <span>Doesn’t count: '+esc(d.no)+'</span></dd>';
+    h+='</dl></div></details>';
+  }
+  h+='<h3>Rosters</h3><div class="rosters">';
   for(const lv of ["Varsity","Junior Varsity"]){
     h+='<div><h3>'+lv+'</h3><ol>';
     IROSTER[lv].forEach(([gr,n,gk])=>h+='<li>'+esc(n)+(gk?'<span class="gk">GK</span>':'')+' <span class="grade">gr. '+gr+'</span></li>');
@@ -1429,6 +1502,53 @@ function renderIndoor(){
 /* =========================================================
    RENDER: GUIDE
    ========================================================= */
+/* =========================================================
+   ANTLER SOCCER ACADEMY — tactical video series on YouTube.
+   To add a video: paste its link into the matching row's url.
+   ========================================================= */
+const ACADEMY_CHANNEL="https://www.youtube.com/channel/UCtonIQ2eS_fpoZMy9xR0S7Q";
+const ACADEMY=[
+  {group:"Foundations",videos:[
+    {n:1,t:"Welcome to Antler Soccer Academy",url:"https://youtu.be/3j69s-GAC-s"},
+    {n:2,t:"How the Trained Eye Sees",url:"https://youtu.be/ZVTbjDf334I"},
+    {n:3,t:"How Players and Teams Learn",url:"https://youtu.be/8IrVtFSW2cQ"},
+    {n:4,t:"Our Three Models",url:"https://youtu.be/K3wxSnpkuSw"}]},
+  {group:"The big picture",videos:[
+    {n:5,t:"Control the Center",url:"https://youtu.be/ku4ShCRyj-I"},
+    {n:6,t:"The Donut",url:"https://youtu.be/iRm20xKX2ow"},
+    {n:7,t:"Over and Around, Never Through",url:"https://youtu.be/qbrX3LQGXuQ"}]},
+  {group:"Possession, zoomed in",videos:[
+    {n:8,t:"The Player and the Ball",url:"https://youtu.be/PIFrteIf3X8"},
+    {n:9,t:"The Player and a Teammate",url:"https://youtu.be/rMYfX6Axylg"},
+    {n:10,t:"The Player and the Team",url:"https://youtu.be/mWOfoq7_I58"}]},
+  {group:"Defending, zoomed in",videos:[
+    {n:11,t:"The 1st Defender",url:""},
+    {n:12,t:"Pressure and Cover",url:""},
+    {n:13,t:"Defending as a Unit",url:""}]},
+  {group:"Transitions and set pieces",videos:[
+    {n:14,t:"The Swarm",url:""},
+    {n:15,t:"Rondo Out of Pressure",url:""},
+    {n:16,t:"Set Pieces",url:""}]},
+  {group:"Putting it all together",videos:[
+    {n:17,t:"Finding the Breakdown",url:""},
+    {n:18,t:"The Sideline Guide",url:""}]}
+];
+const YT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>';
+function renderAcademy(){
+  const all=ACADEMY.flatMap(g=>g.videos), up=all.filter(v=>v.url).length;
+  let h='<div class="prose"><h2>Antler Soccer Academy videos</h2><p>Our educational series on how we play: the language we use, how we attack and defend, and what to watch for. Each one is short. Watch them in order, because each video builds on the ones before it.</p>';
+  h+='<p class="note">'+up+' of '+all.length+' videos posted so far. More are added as they’re released.</p>';
+  h+='<p><a class="btn" href="'+ACADEMY_CHANNEL+'" target="_blank" rel="noopener">Open the YouTube channel</a></p>';
+  ACADEMY.forEach(g=>{
+    h+='<section class="vgroup"><h3>'+esc(g.group)+'</h3><ul class="vlist">';
+    g.videos.forEach(v=>{
+      if(v.url)h+='<li><span class="vnum">'+v.n+'</span><span class="vtitle">'+esc(v.t)+'<small>Video '+v.n+'</small></span><a class="yt" href="'+esc(v.url)+'" target="_blank" rel="noopener" aria-label="Watch Video '+v.n+', '+esc(v.t)+', on YouTube">'+YT_ICON+'Watch</a></li>';
+      else h+='<li class="soon"><span class="vnum">'+v.n+'</span><span class="vtitle">'+esc(v.t)+'<small>Video '+v.n+'</small></span><span class="vsoon">Coming soon</span></li>';
+    });
+    h+='</ul></section>';
+  });
+  $("#main").innerHTML=h+'</div>';
+}
 function renderGuide(){
   let tests='';for(const [a,b] of TECH.TEST_ITEMS)tests+='<li><strong>'+a+'.</strong> '+b+'</li>';
   $("#main").innerHTML=`<div class="prose">
@@ -1751,13 +1871,13 @@ function coachDayHTML(d){
   }
   if(TESTWK[k]){const x=TESTWK[k];rows.push({t:x.t,sub:"to "+x.end,k:"test",p:(d.getDay()===6?"Testing makeups":"Testing week, day "+x.n+" of 5")+", "+x.place,html:testCoachHTML(x),sort:parseFloat(x.t.replace(":","."))+(x.t.startsWith("9")?0:12)});}
   {const T=meetTeams(d);
-   if(T.length)rows.push({t:"3:30",sub:"to 4:00",k:"indoor",p:"Indoor meeting, "+ROOM,html:'<span class="cw">'+esc(meetLabel(T))+' meeting'+(T.length===2?' (together)':'')+'</span><ul>'+weekendGames(d).map(g=>'<li>'+esc(DAYFULL[g.date.getDay()].slice(0,3)+' '+short(g.date)+': '+shortTeam(g.level)+' vs '+g.opp+', '+g.time+', Field '+g.field)+'</li>').join("")+'</ul>',sort:15.49});
+   if(T.length)rows.push({t:"3:30",sub:"to 4:00",k:"indoor",p:"Indoor meeting, "+ROOM,html:'<span class="cw">'+esc(meetLabel(T))+' meeting'+(T.length===2?' (together)':'')+'</span><ul>'+weekendGames(d).map(g=>'<li>'+esc(DAYFULL[g.date.getDay()].slice(0,3)+' '+short(g.date)+': '+shortTeam(g.level)+' vs '+g.opp+', '+g.time+', Field '+g.field)+(gameGoals(g)?'<div class="cn">Focus: '+esc(gameGoals(g).focus)+'</div>':'')+'</li>').join("")+'</ul>',sort:15.49});
    if(chessOn(d))rows.push({t:"3:30",sub:T.length?"to 4:30":"to 4:15",k:"chess",p:"Chess, "+ROOM,html:'<span class="cw">Friday chess</span><div class="cn">Grades 6–12.'+(T.length?' Opens at 3:30 for everyone not in the meeting; '+esc(meetLabel(T))+' join'+(T.length===2?'':'s')+' at 4:00.':'')+'</div>',sort:15.5});}
   const fm=FUTSAL.find(m=>K(m.date)===k);
   if(fm)rows.push({t:"7:00",sub:"to 9:10",k:"futsal",p:"Futsal, Main Gym",html:'<span class="cw">Matchday '+fm.md+(fm.playoff?': seeding games':'')+'</span><ul>'+fm.games.map(([a,as,b,bs],i)=>'<li>'+SLOTS[i]+': '+(fm.playoff?seedName(a):esc(a))+' vs '+(fm.playoff?seedName(b):esc(b))+(as!=null?' ('+as+'–'+bs+')':'')+'</li>').join("")+'</ul>'});
   INDOOR.filter(g=>K(g.date)===k).sort((a,b)=>a.h-b.h).forEach(g=>{
     const [t,ap]=g.time.split(" ");
-    rows.push({t:t+" "+ap,sub:"Field "+g.field,k:"indoor",p:"Indoor, "+(g.level==="Varsity"?"Varsity":"JV"),html:'<span class="cw">vs '+esc(g.opp)+'</span>',sort:g.h});
+    rows.push({t:t+" "+ap,sub:"Field "+g.field,k:"indoor",p:"Indoor, "+(g.level==="Varsity"?"Varsity":"JV"),html:'<span class="cw">vs '+esc(g.opp)+'</span>'+(gameGoals(g)?(gm=>'<div class="cn">Focus: '+esc(gm.focus)+'</div><ul><li><b>Focus goals:</b> '+esc(goalsLine(gm,"f"))+'</li>'+(gm.goals.some(x=>x.r==="m")?'<li><b>Keep it going:</b> '+esc(goalsLine(gm,"m"))+'</li>':'')+(gm.goals.some(x=>x.r==="a")?'<li><b>Award tallies:</b> '+esc(gm.goals.filter(x=>x.r==="a").map(x=>x.nm).join(", "))+'</li>':'')+'</ul>')(gameGoals(g)):''),sort:g.h});
   });
   const ts=TECHBY[k];
   if(ts){
@@ -1784,13 +1904,14 @@ function renderCoach(){
 /* =========================================================
    ROUTING + EVENTS
    ========================================================= */
-const VIEWS=["day","technical","futsal","indoor","standards","guide","coach"];
+const VIEWS=["day","technical","futsal","indoor","standards","academy","guide","coach"];
 function render(){
   if(view==="coach"){try{sessionStorage.setItem("hub-coach","1")}catch(e){}}
   let coach=false;try{coach=sessionStorage.getItem("hub-coach")==="1"}catch(e){}
   $("#coachTab").hidden=!(coach||view==="coach");
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===view)));
-  if(view==="day")renderDay();else if(view==="technical")renderTech();else if(view==="futsal")renderFutsal();else if(view==="indoor")renderIndoor();else if(view==="standards")renderStandards();else if(view==="guide")renderGuide();else if(view==="coach")renderCoach();else renderNumbers();
+  {const t=document.querySelector('.tab[aria-selected="true"]'),bar=document.querySelector(".tabs");if(t&&bar){const l=t.offsetLeft-bar.offsetLeft;if(l<bar.scrollLeft||l+t.offsetWidth>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=l-12;}}
+  if(view==="day")renderDay();else if(view==="technical")renderTech();else if(view==="futsal")renderFutsal();else if(view==="indoor")renderIndoor();else if(view==="standards")renderStandards();else if(view==="academy")renderAcademy();else if(view==="guide")renderGuide();else if(view==="coach")renderCoach();else renderNumbers();
 }
 function fromHash(){const h=(location.hash||"").replace("#","");view=VIEWS.includes(h)?h:"day";}
 fromHash();
