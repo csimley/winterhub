@@ -424,6 +424,8 @@ for(let w=1;w<=13;w++){for(const [d,off] of DAYS){
   const code="W"+String(w).padStart(2,"0")+" "+d;
   SESSIONS.push({i:SESSIONS.length,w,d,code,date:dt,label:code+" ("+MONTHS[dt.getMonth()]+" "+dt.getDate()+")"});
 }}
+/* Christmas Eve is an off day: week 4's Thursday session moves to Saturday, Dec 26. */
+{const x=SESSIONS.find(s=>s.code==="W04 Thu");x.date=new Date(2026,11,26);x.label=x.code+" ("+MONTHS[11]+" 26)";x.moved="Moved from Thursday, Dec 24 (Christmas Eve, an off day) to Saturday, Dec 26.";}
 const phaseOf=w=>w<=4?1:w<=8?2:w<=12?3:4;
 const PHASES={
   1:{name:"Foundation",note:"Clean technique at 60–75% speed. Slow is fine; sloppy is not."},
@@ -849,24 +851,44 @@ function decRun(run,wk,dn){
   if(dn==="Thu"&&wk===2)r.timer={cfg:{work:120,rest:120,rounds:4},label:"Start the reps",title:"4 × 2 min"};
   return r;
 }
-/* Winter break (Dec 21 – Jan 3): three runs a week on your own */
-function breakRun(d,g){
-  const dow=d.getDay(); let run;
-  if(dow===3){
-    run={title:"4 × 4 min",kind:"long",pace:true,rows:[["0–10 min","Easy jog","10 minutes easy."],["10–34 min","4 × 4 min","4 × 4 min at your group’s Cooper goal pace, 2 min easy jog between. Distance per rep: "+pick(g,p=>n0(p.r4)+" m")+"."],["34–40 min","Cool-down","Walk and stretch."]],
+/* Winter break: optional cardio, Dec 23 – Jan 4 (Christmas Eve and Christmas Day off).
+   Keeps the December running going: 4 × 4s, intervals and tempo, with easy days between.
+   Never two hard days in a row; Jan 4 is an easy tune-up before 15/15s on Jan 5. */
+const BREAK_PLAN={"2026-12-21":"easy","2026-12-23":"4x4","2026-12-26":"easystrides","2026-12-28":"intervals","2026-12-29":"flush","2026-12-30":"tempo","2027-01-02":"4x4","2027-01-04":"tune"};
+const BREAK_OFF={"2026-12-24":"Christmas Eve: off. No workout today.","2026-12-25":"Christmas Day: off. No workout today. Merry Christmas!"};
+const INDOOR_ALT="No safe place to run? A treadmill, bike or elliptical works for any of these: same times, same effort.";
+function breakRun(d,g,type){
+  let run;
+  if(type==="4x4"){
+    run={title:"4 × 4 min",kind:"long",pace:true,hard:true,rows:[["0–10 min","Easy jog","10 minutes easy, then the run warm-up drills if you have room."],["10–34 min","4 × 4 min","4 × 4 min at your group’s Cooper goal pace, 2 min easy jog between. Distance per rep: "+pick(g,p=>n0(p.r4)+" m")+"."],["34–40 min","Cool-down","Walk and stretch."]],
       timer:{cfg:{work:240,rest:120,rounds:4},label:"Start the reps",title:"4 × 4 min"},
-      soloHead:"How to hit your pace",solo:"On a 400 m track, run each lap at your split: "+pick(g,p=>p.lap)+". On a treadmill at 1% incline: "+pick(g,p=>p.mph.toFixed(1)+" mph")+". No way to measure it? Run at a hard 8 out of 10."};
-  } else if(dow===6){
-    run={title:"Easy run + strides",rows:[["25–30 min","Easy run","Conversational pace: you could talk the whole way."],["Then","Strides","6 × 15 sec at about 90%, with a walk back between."]]};
+      soloHead:"How to hit your pace",solo:"On a 400 m track, run each lap at your split: "+pick(g,p=>p.lap)+". On a treadmill at 1% incline: "+pick(g,p=>p.mph.toFixed(1)+" mph")+". No way to measure it? Run at a hard 8 out of 10. "+INDOOR_ALT};
+  } else if(type==="intervals"){
+    run={title:"Intervals",hard:true,rows:[RWU,["6–26 min","Intervals","5 × 2 min at about 85% max heart rate (8 out of 10), 2 min easy jog between. One more rep than December’s last intervals day."],["26–32 min","Cool-down","Your last rep should match your first. 3 min walk and stretch."]],
+      timer:{cfg:{work:120,rest:120,rounds:5},label:"Start the reps",title:"5 × 2 min"},
+      solo:"Any loop, road or treadmill works. Run the reps hard but steady with an easy jog between, and let the timer run them. "+INDOOR_ALT};
+  } else if(type==="tempo"){
+    run={title:"Tempo",hard:true,rows:[RWU,["6–28 min","Tempo","2 × 8 min at a steady 7 out of 10 (comfortably hard: you can say a few words, not hold a conversation), 3 min walk or easy jog between."],["28–36 min","Prehab",PREHAB]],
+      timer:{cfg:{work:480,rest:180,rounds:2},label:"Start the reps",title:"2 × 8 min tempo"},
+      solo:"Clear football field? Do December’s loop instead: jog the sideline, walk the end line, 2 rounds of 5. Otherwise any road, loop or treadmill works for the 8-minute blocks. "+INDOOR_ALT};
+  } else if(type==="flush"){
+    run={title:"Easy day + prehab",rows:[["0–20 min","Easy aerobic","20 min easy run, bike or elliptical at a pace you can talk at."],["20–28 min","Prehab",PREHAB],["28–38 min","Mobility","2 rounds: 90/90 hip switch ×8, adductor rock-back ×8, knee-to-wall ankle ×10 per side, couch stretch 30 sec per side, cat-cow ×8."]],
+      solo:"Everything here works at home. The easy part should feel easy: it’s recovery from yesterday’s intervals and prep for tomorrow’s tempo."};
+  } else if(type==="easystrides"){
+    run={title:"Easy run + strides",rows:[["25–30 min","Easy run","Conversational pace: you could talk the whole way."],["Then","Strides","6 × 15 sec at about 90%, with a walk back between."]],solo:INDOOR_ALT};
+  } else if(type==="tune"){
+    run={title:"Tune-up: easy run + strides",rows:[["20 min","Easy run","Conversational pace."],["Then","Strides","6 × 15 sec at about 90%, walk back between."],["Then","Prehab",PREHAB]],
+      solo:"Keep it short and easy. After-school running starts tomorrow (Tuesday, Jan 5) with 15/15 intervals, so you want fresh legs. "+INDOOR_ALT};
   } else {
-    run={title:"Easy run",rows:[["25–30 min","Easy run","Conversational pace: you could talk the whole way."]]};
+    run={title:"Easy run",rows:[["25–30 min","Easy run","Conversational pace: you could talk the whole way."]],solo:INDOOR_ALT};
   }
-  return {era:"break",phase:"Winter break: three runs a week on your own",run};
+  if(!run.soloHead)run.soloHead="Where to do it";
+  return {era:"break",phase:"Winter break: optional cardio on your own",run};
 }
 function scFor(d,pg){
   const dow=d.getDay(); // 0 Sun
   if(pg===undefined)pg=PG();
-  if(isBreak(d)&&[1,3,6].includes(dow))return breakRun(d,pg);
+  {const bk=K(d);if(BREAK_PLAN[bk])return breakRun(d,pg,BREAK_PLAN[bk]);if(BREAK_OFF[bk])return {off:true,why:BREAK_OFF[bk]};}
   if(dow===0||dow===6)return null;
   const k=K(d);
   // December prep
@@ -880,7 +902,7 @@ function scFor(d,pg){
       return {era:"dec",wk:i+1,phase:"December prep week "+(i+1)+": "+wk.phase,rule:wk.rule,lift:{title:day.title,blocks:day.blocks},run:decRun(day.run,i+1,dn),groupA:"Lift in class from your "+FALLWK[i+1]+" card"};
     }
   }
-  if(isBreak(d))return {off:true,why:"Winter break: no after-school sessions. Your three runs this week are on Monday, Wednesday and Saturday."};
+  if(isBreak(d))return dow===0||dow===6?null:{off:true,why:"Winter break rest day. No workout posted today: rest is part of the plan."};
   if(NOSCHOOL[k])return {off:true,why:NOSCHOOL[k]+". No after-school session."};
   if(TESTWK[k])return {off:true,testing:true,why:"Testing week: testing replaces after-school lifting and running."};
   const e=SCDAY[k];if(!e)return null;
@@ -1231,10 +1253,11 @@ function runBoxHTML(run){
   return h+'</div>';
 }
 function breakHTML(d,sc){
-  let h='<article class="ev" style="--k:var(--c-sc)"><div class="t"><b style="font-size:19px">Home</b><small>Any time today</small></div><div>';
-  h+='<p class="kind">Winter break running</p><h3>'+esc(sc.run.title)+'</h3>';
-  h+='<p class="note">Three runs a week over break (Monday, Wednesday and Saturday) keep the fitness December built. Never run two hard days in a row. Missed one? Don’t make it up by stacking hard days.</p>';
-  h+=runBoxHTML(sc.run);
+  const r=sc.run;
+  let h='<article class="ev" style="--k:var(--c-sc)"><div class="t"><b style="font-size:19px">Home</b><small>Any time</small></div><div>';
+  h+='<p class="kind">Optional winter break cardio · '+(r.hard?'Hard day':'Easy day')+'</p><h3>'+esc(r.title)+'</h3>';
+  h+='<p class="note">Optional, but it keeps the fitness you built in December, so January starts where you left off. Do as many as you can. If you only do three, make them the 4 × 4s (Dec 23 and Jan 2) and the intervals (Dec 28). Never do two hard days in a row, and don’t make up a missed workout by stacking it onto the next day. Christmas Eve and Christmas Day are off.</p>';
+  h+=runBoxHTML(r);
   return h+'</div></article>';
 }
 function scHTML(d,sc){
@@ -1331,6 +1354,7 @@ function techHTML(s){
   h+='<p class="kind">Winter technical program</p><h3>'+esc(TECH.THEMES[s.d])+'</h3>';
   h+='<p class="note">Session '+s.code+', week '+s.w+' of 13, '+P.name+' phase.'+(tDone[s.code]?' Logged on this phone.':'')+'</p>';
   if(s.w===5)h+='<div class="alert">Holiday week: do the three sessions on any three days this week, and log each one by its name.</div>';
+  if(s.moved)h+='<div class="alert">'+esc(s.moved)+'</div>';
   if(K(s.date)==="2027-02-25")h+='<div class="alert">Skip today’s home session. This week’s testing at school counts as your final technical test.</div>';
   else if(TECH.TESTS.includes(s.code))h+='<div class="alert">Test day. Have a wall, a ball and markers ready.</div>';
   h+='<div class="row"><button class="btn primary" data-opentech="'+s.i+'">Open today’s session</button></div>';
@@ -1349,6 +1373,7 @@ function renderTech(){
   else st=(TODAY<SS[0].date&&s.i===0)?"The program starts Monday, Nov 30. This is your first session.":"Upcoming session.";
   h+='<p class="flag">'+st+'</p>';
   if(s.w===5)h+='<div class="alert">Holiday week: do the three sessions on any three days this week, and log each one by its name.</div>';
+  if(s.moved)h+='<div class="alert">'+esc(s.moved)+'</div>';
   if(K(s.date)==="2027-02-25")h+='<div class="alert">Skip this home session. This week’s testing at school counts as your final technical test.</div>';
   h+='</div>';
   // strip
@@ -1572,7 +1597,7 @@ function renderGuide(){
 <ul><li><strong>Nov 30–Dec 4, Learn it:</strong> new lifters learn every lift.</li>
 <li><strong>Dec 7–11, Load it:</strong> new lifters find their working weights.</li>
 <li><strong>Dec 14–18, Test it:</strong> baseline lifting, jump and sprint tests, plus the bleep test on Thursday, which sets your running pace group.</li>
-<li><strong>Dec 21–Jan 4:</strong> winter break, no after-school sessions. Three runs a week on your own; the day-by-day tab shows them.</li>
+<li><strong>Dec 21–Jan 4:</strong> winter break, no after-school sessions. Optional cardio on your own from Dec 23 to Jan 4, with Christmas Eve and Christmas Day off: 4 × 4s, intervals, tempo and easy runs, written out on the day-by-day tab. If you only do three, do the 4 × 4s on Dec 23 and Jan 2 and the intervals on Dec 28.</li>
 <li><strong>Jan 5–29, Reload:</strong> build strength and an aerobic base.</li>
 <li><strong>Feb 1–19, Drive:</strong> heavier lifts, faster speed work, and a set of repeat sprints on speed days.</li>
 <li><strong>Feb 22–27, Testing week:</strong> technical and physical testing every day after school instead of lifting and running, with Saturday morning makeups. The day-by-day tab shows each day’s tests, where to be and what to bring.</li></ul>
@@ -1845,7 +1870,7 @@ function coachDayHTML(d){
   const k=K(d),rows=[];
   const sc=scFor(d,0);
   if(sc&&sc.era==="break"){
-    rows.push({t:"Home",sub:"on their own",k:"sc",p:"Winter break run",html:'<span class="cw">'+esc(sc.run.title)+'</span><ul>'+sc.run.rows.map(([t,l,x])=>'<li>'+esc(l+": "+x)+'</li>').join("")+'</ul>'});
+    rows.push({t:"Home",sub:"on their own",k:"sc",p:"Optional break cardio",html:'<span class="cw">'+esc(sc.run.title)+(sc.run.hard?' (hard)':' (easy)')+'</span><ul>'+sc.run.rows.map(([t,l,x])=>'<li>'+esc(l+": "+x)+'</li>').join("")+'</ul>'});
   } else if(sc&&!sc.off){
     const lift=sc.lift,run=sc.run;
     let w='<span class="cw">'+esc(lift.title)+'</span>';
