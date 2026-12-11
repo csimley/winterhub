@@ -888,7 +888,7 @@ function breakRun(d,g,type){
 function scFor(d,pg){
   const dow=d.getDay(); // 0 Sun
   if(pg===undefined)pg=PG();
-  {const bk=K(d);if(BREAK_PLAN[bk])return breakRun(d,pg,BREAK_PLAN[bk]);if(BREAK_OFF[bk])return {off:true,why:BREAK_OFF[bk]};}
+  {const bk=K(d);if(BREAK_PLAN[bk])return breakRun(d,pg,BREAK_PLAN[bk]);if(BREAK_OFF[bk])return {off:true,why:BREAK_OFF[bk]};if(FRI_SPECIAL[bk])return {off:true,why:FRI_SPECIAL[bk].why};}
   if(dow===0||dow===6)return null;
   const k=K(d);
   // December prep
@@ -1134,8 +1134,22 @@ const ISUBS=["Nikita Bielov"];
    ========================================================= */
 const ROOM="Health Room (B001)";
 function weekendGames(d){const a=K(add(d,1)),b=K(add(d,2));return INDOOR.filter(g=>K(g.date)===a||K(g.date)===b).sort((x,y)=>x.date-y.date||x.h-y.h);}
+/* One-off Fridays: replaces chess and the indoor meeting that day. */
+const FRI_SPECIAL={"2026-12-18":{t:"3:30",end:"3:45",title:"Futsal session 2 roster selection",who:"12th graders only",
+  why:"Friday, Dec 18: no chess and no indoor team meeting today. The only thing after school is futsal session 2 roster selection for 12th graders, 3:30–3:45."}};
+const isSenior=()=>String(S.grade||"")==="12";
+function specialFor(d){return FRI_SPECIAL[K(d)];}
+function mySpecial(d){return specialFor(d)&&(isSenior()||!S.grade);}
+function specialHTML(d){
+  const x=specialFor(d);
+  let h='<article class="ev" style="--k:var(--c-futsal)"><div class="t"><b>'+x.t+'</b><small>until '+x.end+'</small></div><div>';
+  h+='<p class="kind">Futsal session 2 · '+esc(x.who)+'</p><h3>'+esc(x.title)+'</h3><ul class="who">';
+  h+=isSenior()?'<li class="me">You’re a senior: be there at 3:30. It’s done by 3:45.</li>':'<li><b>12th graders only.</b> Everyone else has nothing after school today.</li>';
+  h+='</ul><p class="note">No chess and no Varsity or JV team meeting today.</p>';
+  return h+'</div></article>';
+}
 function meetTeams(d){
-  if(d.getDay()!==5||isBreak(d)||NOSCHOOL[K(d)])return [];
+  if(d.getDay()!==5||isBreak(d)||NOSCHOOL[K(d)]||specialFor(d))return [];
   const L=[...new Set(weekendGames(d).map(g=>g.level))];
   return ["Varsity","Junior Varsity"].filter(x=>L.includes(x));
 }
@@ -1145,7 +1159,7 @@ function myMeet(d){const T=meetTeams(d),m=IN();if(!T.length||m==="none")return f
 function chessOn(d){
   if(d.getDay()!==5)return false;
   if(d<D(2026,12,4)||d>D(2027,2,19))return false;
-  if(isBreak(d)||NOSCHOOL[K(d)])return false;
+  if(isBreak(d)||NOSCHOOL[K(d)]||specialFor(d))return false;
   return true;
 }
 
@@ -1164,6 +1178,7 @@ function kindsFor(d){
   if(testOn(d))out.push("test");
   if(TECHBY[k])out.push("tech");
   if(chessOn(d))out.push("chess");
+  if(mySpecial(d))out.push("futsal");
   if(myMeet(d)&&!out.includes("indoor"))out.push("indoor");
   if(FU()!=="none"&&FUTSAL.some(m=>K(m.date)===k))out.push("futsal");
   if(IN()!=="none"&&INDOOR.some(g=>K(g.date)===k&&(!IN()||g.level===IN())))out.push("indoor");
@@ -1443,6 +1458,7 @@ function renderDay(){
   if(sc&&!sc.off)ev+=scHTML(d,sc);
   if(myMeet(d))ev+=meetHTML(d);
   if(chessOn(d))ev+=chessHTML(d);
+  if(mySpecial(d))ev+=specialHTML(d);
   if(testOn(d))ev+=testHTML(d,TESTWK[k]);
   const games=IN()==="none"?[]:INDOOR.filter(g=>K(g.date)===k&&(!IN()||g.level===IN())).sort((a,b)=>a.h-b.h);
   const fm=FU()==="none"?null:FUTSAL.find(m=>K(m.date)===k);
@@ -1454,7 +1470,7 @@ function renderDay(){
     const why=(sc&&sc.off)?sc.why:(d.getDay()===0||d.getDay()===6?"Nothing on the schedule this "+DAYFULL[d.getDay()]+".":"Nothing on the schedule today.");
     h+='<div class="empty"><h3>Rest day</h3><p>'+esc(why)+' Sleep, eat well, and get some easy movement in.</p>'+(nxt>d&&nxt<=END?'<button class="btn" data-goto="'+K(nxt)+'">Go to next: '+longDate(nxt)+'</button>':'')+'</div>';
   } else {
-    if(sc&&sc.off&&!sc.testing&&!chessOn(d))h+='<p class="flag">'+esc(sc.why)+'</p>';
+    if(sc&&sc.off&&!sc.testing&&!chessOn(d)&&!specialFor(d))h+='<p class="flag">'+esc(sc.why)+'</p>';
     h+=ev;
   }
   $("#main").innerHTML=h;
@@ -1895,6 +1911,7 @@ function coachDayHTML(d){
     rows.push({t:"—",sub:"",k:"sc",p:"Strength + speed",html:'<span class="cn">'+esc(sc.why)+'</span>'});
   }
   if(TESTWK[k]){const x=TESTWK[k];rows.push({t:x.t,sub:"to "+x.end,k:"test",p:(d.getDay()===6?"Testing makeups":"Testing week, day "+x.n+" of 5")+", "+x.place,html:testCoachHTML(x),sort:parseFloat(x.t.replace(":","."))+(x.t.startsWith("9")?0:12)});}
+  if(specialFor(d)){const x=specialFor(d);rows.push({t:x.t,sub:"to "+x.end,k:"futsal",p:x.title,html:'<span class="cw">'+esc(x.who)+'</span><div class="cn">No chess and no indoor team meeting today.</div>'});}
   {const T=meetTeams(d);
    if(T.length)rows.push({t:"3:30",sub:"to 4:00",k:"indoor",p:"Indoor meeting, "+ROOM,html:'<span class="cw">'+esc(meetLabel(T))+' meeting'+(T.length===2?' (together)':'')+'</span><ul>'+weekendGames(d).map(g=>'<li>'+esc(DAYFULL[g.date.getDay()].slice(0,3)+' '+short(g.date)+': '+shortTeam(g.level)+' vs '+g.opp+', '+g.time+', Field '+g.field)+(gameGoals(g)?'<div class="cn">Focus: '+esc(gameGoals(g).focus)+'</div>':'')+'</li>').join("")+'</ul>',sort:15.49});
    if(chessOn(d))rows.push({t:"3:30",sub:T.length?"to 4:30":"to 4:15",k:"chess",p:"Chess, "+ROOM,html:'<span class="cw">Friday chess</span><div class="cn">Grades 6–12.'+(T.length?' Opens at 3:30 for everyone not in the meeting; '+esc(meetLabel(T))+' join'+(T.length===2?'':'s')+' at 4:00.':'')+'</div>',sort:15.5});}
